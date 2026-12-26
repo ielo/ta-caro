@@ -38,21 +38,17 @@ pipeline:
                 - test-results/junit.xml
     - id: deploy
       name: Deploy
-      needs: [verify]
-      if: "<+OnPipelineSuccess> && '<+codebase.build.type>' == 'branch' && '<+codebase.branch>' == 'main'"
+      needs: [ verify ]
+      if: "<+OnPipelineSuccess> && '<+codebase.build.type>' == 'branch' &&
+        '<+codebase.branch>' == 'main'"
       runtime: cloud
       platform:
         os: linux
         arch: amd64
       steps:
-        - id: production_lock
-          name: Production deploy lock
-          queue:
-            key: ta_caro_production_deploy
-            scope: Stage
         - id: vercel_deploy
           name: Vercel deploy
-          needs: [production_lock]
+          needs: [ production_lock ]
           timeout: 10m
           run:
             shell: bash
@@ -70,7 +66,7 @@ pipeline:
               vercel deploy --prebuilt --prod
         - id: smoke_test
           name: Smoke test
-          needs: [vercel_deploy]
+          needs: [ vercel_deploy ]
           timeout: 3m
           run:
             shell: bash
