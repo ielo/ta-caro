@@ -1,0 +1,21 @@
+// Roda o google/Codigo.gs de verdade com uma planilha de mentira, incluindo o redirecionamento do Google.
+import http from 'node:http'; import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { randomUUID } from 'node:crypto';
+export function planilhaFalsa(linhas) {
+  const props = {}, registro = [];
+  const ctx = vm.createContext({ Logger: { log: (t) => registro.push(t) },
+    Utilities: { getUuid: randomUUID, formatDate: (d) => d.toISOString().slice(0, 10) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ t, setMimeType() { return this; } }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSpreadsheetTimeZone: () => 'UTC', getSheetByName: () => ({ getLastRow: () => linhas.length + 1, getRange: () => ({ getValues: () => ctx.montar(linhas) }) }) }) } });
+  ctx.montar = vm.runInContext(`(ls)=>JSON.parse(JSON.stringify(ls)).map(l=>{ if(l[0]) l[0]=new Date(l[0]+'T12:00:00Z'); return l })`, ctx);
+  vm.runInContext(readFileSync(new URL('../google/Codigo.gs', import.meta.url), 'utf8'), ctx);
+  ctx.configurar();
+  const respostas = new Map();
+  const srv = http.createServer(async (req, res) => {
+    if (req.method === 'GET') { res.setHeader('content-type', 'application/json'); return res.end(respostas.get(req.url) ?? '{}'); }
+    let t = ''; for await (const p of req) t += p;
+    const id = `/echo/${randomUUID()}`; respostas.set(id, ctx.doPost({ postData: { contents: t } }).t);
+    res.writeHead(302, { location: id }).end();
+  });
+  return { srv, chave: props.CHAVE, registro };
+}

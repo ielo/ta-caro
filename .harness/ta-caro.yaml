@@ -1,0 +1,101 @@
+pipeline:
+  name: Ta caro
+  identifier: ta_caro
+  orgIdentifier: default
+  projectIdentifier: ta_caro
+  tags: {}
+  variables:
+    - name: APP_URL
+      type: String
+      description: Endereço de produção na Vercel
+      value: <+input>
+  properties:
+    ci:
+      codebase:
+        connectorRef: github_ielo
+        repoName: ta-caro
+        build: <+input>
+  stages:
+    - stage:
+        name: Verificar
+        identifier: verificar
+        description: Roda em todo push e PR. Nenhum segredo entra aqui.
+        type: CI
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Testes
+                  identifier: testes
+                  timeout: 5m
+                  spec:
+                    shell: Bash
+                    envVariables:
+                      NODE_VERSION: 22.24.0
+                    command: |-
+                      set -euo pipefail
+                      mkdir -p .node
+                      curl -fsSL "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz" | tar xJ -C .node --strip-components=1
+                      export PATH="$PWD/.node/bin:$PATH"
+                      node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=report.xml testes/*.test.js
+                    reports:
+                      type: JUnit
+                      spec:
+                        paths:
+                          - report.xml
+    - stage:
+        name: Publicar
+        identifier: publicar
+        description: Só na main, depois dos testes.
+        type: CI
+        when:
+          pipelineStatus: Success
+          condition: <+codebase.build.type> == "branch" && <+codebase.branch> == "main"
+        spec:
+          cloneCodebase: true
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec: {}
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Montar e publicar na Vercel
+                  identifier: vercel
+                  timeout: 10m
+                  spec:
+                    shell: Bash
+                    envVariables:
+                      NODE_VERSION: 22.24.0
+                      VERCEL_CLI: 69.10.0
+                      VERCEL_TOKEN: <+secrets.getValue("vercel_token")>
+                      VERCEL_ORG_ID: <+secrets.getValue("vercel_org_id")>
+                      VERCEL_PROJECT_ID: <+secrets.getValue("vercel_project_id")>
+                    command: |-
+                      set -euo pipefail
+                      mkdir -p .node
+                      curl -fsSL "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz" | tar xJ -C .node --strip-components=1
+                      export PATH="$PWD/.node/bin:$PATH"
+                      npm install --global "vercel@$VERCEL_CLI"
+                      vercel pull --yes --environment=production
+                      vercel build --prod
+                      vercel deploy --prebuilt --prod
+              - step:
+                  type: Run
+                  name: Conferir no ar
+                  identifier: conferir
+                  timeout: 3m
+                  spec:
+                    shell: Bash
+                    command: sh ferramentas/fumaca.sh "<+pipeline.variables.APP_URL>"

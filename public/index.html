@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tá caro?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffd500">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tá caro?">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icones/192.png">
+<link rel="apple-touch-icon" href="/icones/180.png">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<form id="entrada" hidden>
+  <h1>Tá caro?</h1>
+  <input type="text" name="username" value="ta-caro" autocomplete="username" hidden>
+  <label for="senha">Senha</label>
+  <input id="senha" type="password" autocomplete="current-password" required>
+  <button id="entrar">Entrar</button>
+  <p id="erro" role="alert"></p>
+</form>
+<!-- tela:inicio -->
+<div id="app" hidden>
+  <header class="topo"><div class="larg lado"><h1>Tá caro?</h1></div></header>
+  <main>
+    <section id="consultar">
+      <form id="procurar" role="search"><div>
+        <input id="busca" type="search" placeholder="Qual produto?" aria-label="Buscar produto" autocomplete="off" autocorrect="off" enterkeyhint="search">
+        <button type="button" id="limpar" aria-label="Limpar busca" hidden>×</button></div></form>
+      <div id="chips" class="chips" role="group" aria-label="Categorias"></div>
+      <ul id="lista"></ul>
+      <p id="vazio" hidden></p>
+    </section>
+    <section id="compras" hidden>
+      <h2 class="cabeca">Suas compras</h2>
+      <div id="idas"></div>
+    </section>
+    <section id="resumo" hidden>
+      <div id="meses" class="chips" role="group" aria-label="Período"></div>
+      <h2>Total pago</h2>
+      <div id="r-total"></div>
+      <div id="r-desconto"></div>
+      <ul id="r-categorias"></ul>
+    </section>
+    <footer id="rodape"><p id="aviso" role="status"></p><p id="ignoradas" hidden></p>
+      <div><button type="button" id="atualizar">Atualizar</button><button type="button" id="sair">Sair</button></div></footer>
+  </main>
+  <nav id="abas" aria-label="Telas">
+    <button type="button" data-aba="consultar" aria-current="page">Consultar</button>
+    <button type="button" data-aba="compras" aria-current="false">Compras</button>
+    <button type="button" data-aba="resumo" aria-current="false">Resumo</button>
+  </nav>
+</div>
+<div id="produto" hidden>
+  <div id="etiqueta">
+    <button type="button" id="voltar">‹ Voltar</button>
+    <h1 id="p-nome"></h1>
+    <label for="visto" id="p-un"></label>
+    <div class="digita"><span aria-hidden="true">R$</span><input id="visto" type="text" inputmode="numeric" placeholder="0,00" autocomplete="off"></div>
+  </div>
+  <div id="veredito" role="status" data-tom="espera"></div>
+  <dl id="p-fatos"></dl>
+  <h2>Cada compra</h2>
+  <ul id="p-historico"></ul>
+</div>
+<!-- tela:fim -->
+<script type="module" src="/app.js"></script>
+</body>
+</html>
