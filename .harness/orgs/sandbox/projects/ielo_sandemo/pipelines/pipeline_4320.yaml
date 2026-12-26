@@ -1,0 +1,79 @@
+pipeline:
+  id: ta_caro
+  name: Ta caro
+  description: Tests the Ta caro PWA and deploys it to Vercel production from main.
+  tags:
+    ai_generated: ""
+  inputs:
+    APP_URL:
+      type: string
+      default: https://ta-caro-mu.vercel.app
+      description: Public URL used by the post-deploy smoke test
+  clone:
+    enabled: true
+    connector: github_ielo
+    repo: ta-caro
+  stages:
+    - id: verify
+      name: Verify
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      steps:
+        - id: unit_tests
+          name: Unit tests
+          timeout: 5m
+          run:
+            shell: bash
+            container:
+              image: node:22
+            script: |-
+              set -euo pipefail
+              mkdir -p test-results
+              node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results/junit.xml testes/*.test.js
+            report:
+              type: junit
+              paths:
+                - test-results/junit.xml
+    - id: deploy
+      name: Deploy
+      needs: [verify]
+      if: "<+OnPipelineSuccess> && '<+codebase.build.type>' == 'branch' && '<+codebase.branch>' == 'main'"
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      steps:
+        - id: production_lock
+          name: Production deploy lock
+          queue:
+            key: ta_caro_production_deploy
+            scope: Stage
+        - id: vercel_deploy
+          name: Vercel deploy
+          needs: [production_lock]
+          timeout: 10m
+          run:
+            shell: bash
+            container:
+              image: node:22
+            env:
+              VERCEL_TOKEN: <+secrets.getValue("vercel_token")>
+              VERCEL_ORG_ID: <+secrets.getValue("vercel_org_id")>
+              VERCEL_PROJECT_ID: <+secrets.getValue("vercel_project_id")>
+            script: |-
+              set -euo pipefail
+              npm install --global vercel@69.10.0
+              vercel pull --yes --environment=production
+              vercel build --prod
+              vercel deploy --prebuilt --prod
+        - id: smoke_test
+          name: Smoke test
+          needs: [vercel_deploy]
+          timeout: 3m
+          run:
+            shell: bash
+            container:
+              image: node:22
+            script: sh ferramentas/fumaca.sh "${{ inputs.APP_URL }}"
