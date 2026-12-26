@@ -9,6 +9,6 @@ export default async function dados(req, res) {
     responder(res, 200, { linhas: await lerPlanilha(cfg) });
   } catch (e) {
     console.error(e.message); // só o motivo, nunca os dados
-    responder(res, 502, { erro: 'A planilha não respondeu.' });
+    responder(res, 502, { erro: e.recado ?? 'A planilha não respondeu.' });
   }
 }

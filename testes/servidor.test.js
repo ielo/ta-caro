@@ -27,4 +27,18 @@ test('senha errada e freio de tentativas', async () => {
 test('a ponte recusa chave errada', async () => {
   const r = await fetch(process.env.PLANILHA_URL, { method: 'POST', body: '{"chave":"x"}' }); assert.deepEqual(await r.json(), { erro: 'chave' });
 });
+test('diz o motivo quando a ligação com a planilha está errada', async () => {
+  const c = (await entrar('senha de teste 1', '5')).headers.get('set-cookie').split(';')[0];
+  const ler = async () => { const r = await fetch(`${base}/api/dados`, { headers: { cookie: c } }); return [r.status, (await r.json()).erro]; };
+  const { PLANILHA_URL: u } = process.env;
+  process.env.PLANILHA_URL = `${base}/index.html`; assert.match((await ler())[1], /qualquer pessoa/);
+  process.env.PLANILHA_URL = `${base}/a/macros/exemplo.com/s/x/exec`; assert.equal((await ler())[0], 502);
+  process.env.PLANILHA_URL = u;
+});
+test('chave trocada no servidor vira recado claro', async () => {
+  const antes = process.env.PLANILHA_CHAVE; process.env.PLANILHA_CHAVE = 'x'.repeat(40);
+  const c = (await entrar('senha de teste 1', '6')).headers.get('set-cookie').split(';')[0];
+  const r = await fetch(`${base}/api/dados`, { headers: { cookie: c } });
+  assert.equal(r.status, 502); assert.match((await r.json()).erro, /chave da planilha/); process.env.PLANILHA_CHAVE = antes;
+});
 test('sem configuração, o app não abre', async () => { const u = process.env.SENHA_APP; process.env.SENHA_APP = ''; assert.equal((await entrar('')).status, 500); process.env.SENHA_APP = u; });

@@ -30,7 +30,7 @@ Ao mudar arquivos de `public/`, suba o número em `VERSAO` no `sw.js`.
 1. **Verificar** (todo push na main e todo PR): testes, com o resultado na aba Tests. Não recebe nenhum segredo.
 2. **Publicar** (só na main): `vercel pull`, `vercel build --prod`, `vercel deploy --prebuilt --prod`, e depois `ferramentas/fumaca.sh` confere que o app abre e que `/api/dados` responde 401 sem senha.
 
-O deploy automático da Vercel está desligado em `vercel.json` (`git.deploymentEnabled: false`), então só a Harness publica.
+Por enquanto quem publica é a própria Vercel, a cada push na main. No mesmo commit em que o pipeline da Harness entrar em uso, `vercel.json` ganha `"git": { "deploymentEnabled": false }`, e só a Harness publica. Os dois nunca ficam ligados juntos.
 
 | Onde | O quê |
 | --- | --- |
