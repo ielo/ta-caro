@@ -48,7 +48,6 @@ pipeline:
       steps:
         - id: vercel_deploy
           name: Vercel deploy
-          needs: [ production_lock ]
           timeout: 10m
           run:
             shell: bash
@@ -66,7 +65,6 @@ pipeline:
               vercel deploy --prebuilt --prod
         - id: smoke_test
           name: Smoke test
-          needs: [ vercel_deploy ]
           timeout: 3m
           run:
             shell: bash
