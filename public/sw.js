@@ -1,5 +1,5 @@
 // Guarda só a casca do app (sem dados) pra abrir sem sinal dentro do mercado.
-const VERSAO = 'ta-caro-1';
+const VERSAO = 'ta-caro-2';
 const CASCA = ['/', '/estilo.css', '/app.js', '/tela.js', '/calculo.js', '/archivo.woff2', '/manifest.webmanifest', '/icones/192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(CASCA)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(
