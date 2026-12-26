@@ -11,7 +11,7 @@ pipeline:
       description: Public URL used by the post-deploy smoke test
   clone:
     enabled: true
-    connector: github_ielo
+    connector: my_github
     repo: ta-caro
   stages:
     - id: verify
