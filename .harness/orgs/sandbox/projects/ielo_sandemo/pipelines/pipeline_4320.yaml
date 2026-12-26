@@ -36,6 +36,29 @@ pipeline:
               type: junit
               paths:
                 - test-results/junit.xml
+    - id: Security
+      name: Security
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - id: run
+          name: Run
+          run:
+            shell: bash
+            script: echo "hello World"
+        - sto:
+            uses: gitleaksStep
+            with:
+              severity: high
+        - sto:
+            uses: semgrepStep
+            with:
+              severity: high
+      platform:
+        os: linux
+        arch: amd64
     - id: deploy
       name: Deploy
       needs: [ verify ]
