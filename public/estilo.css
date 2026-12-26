@@ -17,7 +17,8 @@ ul{list-style:none;margin:0;padding:0}
 
 /* topo: a etiqueta amarela da gôndola */
 .topo{background:var(--etiqueta);color:var(--tinta-etiqueta);padding-top:env(safe-area-inset-top)}
-.topo .lado{padding-block:18px 16px}
+.topo .lado{padding-block:18px 16px;display:flex;align-items:center;justify-content:space-between}
+.carrinho{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 h1{margin:0;font-size:36px;line-height:1.05;font-weight:850;font-stretch:88%;letter-spacing:-.02em}
 h2{margin:0;font-size:17px;font-weight:700}
 #procurar{position:sticky;top:0;z-index:2;background:var(--etiqueta);color:var(--tinta-etiqueta);padding-block:0 14px;width:100vw;max-width:none;margin-inline:calc(50% - 50vw)}

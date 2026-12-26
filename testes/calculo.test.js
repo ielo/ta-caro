@@ -1,4 +1,4 @@
-import test, { describe } from 'node:test'; import assert from 'node:assert/strict';
+import test from 'node:test'; import assert from 'node:assert/strict';
 import * as C from '../public/calculo.js';
 // Dados inventados.
 const linhas = [
@@ -11,8 +11,6 @@ const linhas = [
 ];
 const { compras, ignoradas } = C.lerCompras(linhas);
 const [suco] = C.agruparProdutos(compras);
-// O grupo vira <testsuite> no relatório JUnit; sem ele a Harness conta 0 testes.
-describe('contas', () => {
 test('números e datas nos dois formatos', () => {
   assert.equal(C.numero('R$ 1.523,79'), 1523.79); assert.equal(C.numero('0,455'), 0.455); assert.equal(C.numero(''), null);
   assert.equal(C.dataIso('9/3/2026'), '2026-03-09'); assert.equal(C.dataIso('lixo'), null);
@@ -30,4 +28,3 @@ test('veredito', () => {
   assert.equal(C.comparar(suco, 15).descontoNoCaixa, true); assert.equal(C.comparar(suco, 20).descontoNoCaixa, false);
 });
 test('resumo por mês', () => { assert.equal(C.resumir(compras, '2026-02').pago, 17); assert.deepEqual(C.meses(compras), ['2026-02', '2026-01']); });
-});

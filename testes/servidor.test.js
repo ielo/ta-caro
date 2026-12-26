@@ -1,12 +1,10 @@
-import test, { before, after, describe } from 'node:test'; import assert from 'node:assert/strict';
+import test, { before, after } from 'node:test'; import assert from 'node:assert/strict';
 import { planilhaFalsa } from '../ferramentas/planilha-falsa.js'; import { servidor } from '../ferramentas/servidor-local.js';
 const g = planilhaFalsa([['2026-01-10', 'Mercado A', 'Bebidas', 'Suco', 1, 'UN', 10, 10, 2, 8, 8]]);
 let base; const ouvir = (s) => new Promise((ok) => s.listen(0, () => ok(`http://localhost:${s.address().port}`)));
 before(async () => { process.env.TESTE_LOCAL = '1'; process.env.PLANILHA_URL = `${await ouvir(g.srv)}/exec`; process.env.PLANILHA_CHAVE = g.chave; process.env.SENHA_APP = 'senha de teste 1'; base = await ouvir(servidor); });
 after(() => { g.srv.close(); servidor.close(); });
 const entrar = (senha, ip = '1') => fetch(`${base}/api/entrar`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ senha }) });
-// O grupo vira <testsuite> no relatório JUnit; sem ele a Harness conta 0 testes.
-describe('servidor', () => {
 test('sem senha não sai dado nenhum', async () => { const r = await fetch(`${base}/api/dados`); assert.equal(r.status, 401); assert.equal('linhas' in await r.json(), false); });
 test('cookie forjado ou adulterado não entra', async () => {
   const bom = (await entrar('senha de teste 1')).headers.get('set-cookie').split(';')[0];
@@ -44,4 +42,3 @@ test('chave trocada no servidor vira recado claro', async () => {
   assert.equal(r.status, 502); assert.match((await r.json()).erro, /chave da planilha/); process.env.PLANILHA_CHAVE = antes;
 });
 test('sem configuração, o app não abre', async () => { const u = process.env.SENHA_APP; process.env.SENHA_APP = ''; assert.equal((await entrar('')).status, 500); process.env.SENHA_APP = u; });
-});
