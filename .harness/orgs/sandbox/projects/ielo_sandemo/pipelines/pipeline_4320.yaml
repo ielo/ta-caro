@@ -36,32 +36,29 @@ pipeline:
               type: junit
               paths:
                 - test-results/junit.xml
-    - id: Security
+    - id: security
       name: Security
-      clone:
-        enabled: true
-      cache:
-        enabled: true
-      steps:
-        - id: run
-          name: Run
-          run:
-            shell: bash
-            script: echo "hello World"
-        - sto:
-            uses: gitleaksStep
-            with:
-              severity: high
-        - sto:
-            uses: semgrepStep
-            with:
-              severity: high
+      needs: [ verify ]
+      runtime: cloud
       platform:
         os: linux
         arch: amd64
+      steps:
+        - id: gitleaks
+          name: Gitleaks
+          sto:
+            uses: gitleaksStep
+            with:
+              severity: high
+        - id: semgrep
+          name: Semgrep
+          sto:
+            uses: semgrepStep
+            with:
+              severity: high
     - id: deploy
       name: Deploy
-      needs: [ verify ]
+      needs: [ security ]
       if: "<+OnPipelineSuccess> && '<+codebase.build.type>' == 'branch' &&
         '<+codebase.branch>' == 'main'"
       runtime: cloud
