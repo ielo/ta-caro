@@ -91,4 +91,6 @@ pipeline:
             shell: bash
             container:
               image: node:22
-            script: sh ferramentas/fumaca.sh "${{ inputs.APP_URL }}"
+            env:
+              APP_URL: ${{ inputs.APP_URL }}
+            script: sh ferramentas/fumaca.sh "$APP_URL"
