@@ -1,5 +1,6 @@
 // Entrada do PWA: senha, busca dos dados no servidor e cópia offline neste aparelho.
 import { ligarTela, mostrarDados, avisar, limparTela } from './tela.js';
+import { ligarNova } from './nova.js';
 
 const $ = (id) => document.getElementById(id);
 const CHAVE = 'ta-caro:dados';
@@ -10,12 +11,12 @@ const guardado = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); }
 const guardar = (d) => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch {} };
 const hora = (ms) => new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-function mostrarApp() { $('entrada').hidden = true; if ($('produto').hidden) $('app').hidden = false; }
+function mostrarApp() { $('entrada').hidden = true; if ($('produto').hidden && $('nova').hidden) $('app').hidden = false; }
 function pedirSenha() {
   atual = null;
   try { localStorage.removeItem(CHAVE); } catch {}
   limparTela();
-  $('app').hidden = true; $('produto').hidden = true; $('entrada').hidden = false;
+  $('app').hidden = $('produto').hidden = $('nova').hidden = true; $('entrada').hidden = false;
 }
 
 async function atualizar() {
@@ -77,6 +78,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('online', () => { if (atual) atualizar(); });
 
 ligarTela();
+ligarNova({ linhas: () => atual?.linhas ?? [], aoSairDaConta: pedirSenha, aoFechar: (mudou) => { if (!$('entrada').hidden) return; mostrarApp(); if (mudou) atualizar(); } });
 atual = guardado();
 if (atual?.linhas) { mostrarApp(); mostrarDados(atual.linhas); } else atual = null;
 atualizar();

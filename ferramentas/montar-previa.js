@@ -5,7 +5,7 @@ const [, , id, saida] = process.argv;
 const ler = (n, c = 'utf8') => readFile(new URL(`../public/${n}`, import.meta.url), c);
 const html = await ler('index.html');
 const corpo = html.split('<!-- tela:inicio -->')[1].split('<!-- tela:fim -->')[0]
-  .replace('<button type="button" id="sair">Sair</button>', '').replace('<div id="app" hidden>', '<div id="app">');
+  .replace('<button type="button" id="sair">Sair</button>', '').replace('<button type="button" id="adicionar">Adicionar compra</button>', '').replace('<div id="app" hidden>', '<div id="app">');
 const css = (await ler('estilo.css')).replace('url(archivo.woff2)', `url(data:font/woff2;base64,${(await ler('archivo.woff2', null)).toString('base64')})`);
 const js = [await ler('calculo.js'), await ler('tela.js')].join('\n')
   .replace(/^import \{[\s\S]*?\} from '[^']+';\n/gm, '').replace(/^export /gm, '');

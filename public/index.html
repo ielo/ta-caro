@@ -44,7 +44,7 @@
       <p id="vazio" hidden></p>
     </section>
     <section id="compras" hidden>
-      <h2 class="cabeca">Suas compras</h2>
+      <div class="cabeca"><h2>Suas compras</h2><button type="button" id="adicionar">Adicionar compra</button></div>
       <div id="idas"></div>
     </section>
     <section id="resumo" hidden>
@@ -76,6 +76,28 @@
   <ul id="p-historico"></ul>
 </div>
 <!-- tela:fim -->
+<div id="nova" hidden>
+  <header class="topo"><button type="button" id="n-voltar">‹ Voltar</button><div class="larg lado"><h1>Nova compra</h1></div></header>
+  <form id="form-nova" class="larg" autocomplete="off">
+    <label>Produto<input id="n-produto" list="op-produto" maxlength="80" required></label>
+    <div class="dois">
+      <label>Quantidade<input id="n-qtd" inputmode="decimal" value="1" required></label>
+      <label>Unidade<select id="n-un"><option value="UN">Unidade</option><option value="KG">Quilo</option></select></label>
+    </div>
+    <div class="dois">
+      <label><span id="n-preco-de">Preço de cada um</span><input id="n-preco" inputmode="numeric" placeholder="0,00" required></label>
+      <label>Desconto total<input id="n-desconto" inputmode="numeric" placeholder="0,00"></label>
+    </div>
+    <label>Categoria<input id="n-categoria" list="op-categoria" maxlength="80" placeholder="Ex.: Pet"></label>
+    <div class="dois">
+      <label>Mercado<input id="n-mercado" list="op-mercado" maxlength="80" required></label>
+      <label>Data<input id="n-data" type="date" required></label>
+    </div>
+    <p id="n-recado" role="status"></p>
+    <button id="salvar">Salvar</button>
+  </form>
+  <datalist id="op-produto"></datalist><datalist id="op-mercado"></datalist><datalist id="op-categoria"></datalist>
+</div>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

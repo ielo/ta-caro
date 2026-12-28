@@ -4,7 +4,7 @@ export function planilhaFalsa(linhas) {
   const props = {}, registro = [], criadas = new Map();
   // Guarda as linhas como o Google: a primeira é o cabeçalho.
   const planilha = (id, todas) => {
-    const aba = { setName: () => aba, appendRow: (l) => { todas.push(l); return aba; }, getLastRow: () => todas.length, getRange: () => ({ getValues: () => ctx.montar(todas.slice(1)) }) };
+    const aba = { setName: () => aba, appendRow: (l) => { todas.push(l.map((v) => (typeof v === 'string' ? v.replace(/^'/, '') : v))); return aba; }, getLastRow: () => todas.length, getRange: () => ({ getValues: () => ctx.montar(todas.slice(1)) }) };
     return { todas, getId: () => id, getSheets: () => [aba], getSheetByName: () => aba, getSpreadsheetTimeZone: () => 'UTC', setSpreadsheetTimeZone() {}, setSpreadsheetLocale() {} };
   };
   const original = planilha('dono', [['Data'], ...linhas]);
@@ -15,7 +15,7 @@ export function planilhaFalsa(linhas) {
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => original, openById: (id) => criadas.get(id),
       create: () => { const p = planilha(randomUUID(), []); criadas.set(p.getId(), p); return p; } } });
-  ctx.montar = vm.runInContext(`(ls)=>JSON.parse(JSON.stringify(ls)).map(l=>{ if(l[0]) l[0]=new Date(l[0]+'T12:00:00Z'); return l })`, ctx);
+  ctx.montar = vm.runInContext(`(ls)=>JSON.parse(JSON.stringify(ls)).map(l=>{ if(l[0]) l[0]=new Date(l[0].slice(0,10)+'T12:00:00Z'); return l })`, ctx);
   vm.runInContext(readFileSync(new URL('../google/Codigo.gs', import.meta.url), 'utf8'), ctx);
   ctx.configurar();
   const respostas = new Map();
@@ -25,5 +25,5 @@ export function planilhaFalsa(linhas) {
     const id = `/echo/${randomUUID()}`; respostas.set(id, ctx.doPost({ postData: { contents: t } }).t);
     res.writeHead(302, { location: id }).end();
   });
-  return { srv, chave: props.CHAVE, registro, props, criadas };
+  return { srv, chave: props.CHAVE, registro, props, criadas, celula: ctx.celula_ };
 }

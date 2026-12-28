@@ -64,3 +64,32 @@ test('Apps Script antigo não entrega as compras do dono a uma conta', async () 
   const [s, corpo] = await dados(c); process.env.PLANILHA_URL = u; velho.close();
   assert.equal(s, 502); assert.equal('linhas' in corpo, false);
 });
+
+const COMPRA = { data: '2026-02-03', mercado: 'Mercado B', categoria: 'Pet', produto: 'Ração 10kg', qtd: '2', un: 'UN', preco: 90, desconto: 20 };
+const gravar = (c, mais = {}) => fetch(`${base}/api/compra`, { method: 'POST', headers: { 'content-type': 'application/json', cookie: c }, body: JSON.stringify({ ...COMPRA, ...mais }) });
+test('compra entra só na planilha de quem lançou, com as contas certas', async () => {
+  const a = cookie(await cadastrar('compra-a')), b = cookie(await cadastrar('compra-b'));
+  const antes = (await dados(cookie(await enviar('entrar', { senha: 'senha de teste 1' }))))[1].linhas.length;
+  assert.equal((await gravar(a)).status, 201);
+  assert.deepEqual((await dados(a))[1].linhas, [['2026-02-03', 'Mercado B', 'Pet', 'Ração 10kg', 2, 'UN', 90, 180, 20, 160, 80]]);
+  assert.deepEqual((await dados(b))[1].linhas, []);
+  const dono = cookie(await enviar('entrar', { senha: 'senha de teste 1' }));
+  assert.equal((await dados(dono))[1].linhas.length, antes);
+  await gravar(dono); const l = (await dados(dono))[1].linhas; assert.equal(l.length, antes + 1); assert.equal(l[0][3], 'Suco do dono');
+});
+test('sem entrar não grava, e compra inválida é recusada', async () => {
+  assert.equal((await gravar('')).status, 401); const c = cookie(await cadastrar('compra-c'));
+  for (const m of [{ produto: ' ' }, { mercado: '' }, { data: '2026-02-31' }, { data: '2999-01-01' }, { data: 'x' }, { qtd: '0' }, { qtd: 'x' }, { preco: 0 }, { preco: -1 }, { desconto: 180 }, { desconto: -5 }, { produto: 'x'.repeat(81) }]) assert.equal((await gravar(c, m)).status, 400, JSON.stringify(m));
+  assert.deepEqual((await dados(c))[1].linhas, []);
+});
+test('texto com cara de fórmula ou de data entra como texto', async () => {
+  const c = cookie(await cadastrar('compra-d')); const crus = []; const todas = g.criadas.get(conta('compra-d').planilha).todas;
+  for (const produto of ['=IMPORTRANGE("x";"y")', '+1', '10/12', '@a']) { assert.equal((await gravar(c, { produto })).status, 201); crus.push(g.celula(produto)); }
+  assert.ok(crus.every((t) => t.startsWith("'"))); assert.equal(g.celula('Água'), 'Água'); assert.equal(todas.at(-1)[3], '@a');
+});
+test('Apps Script antigo não finge que gravou', async () => {
+  const velho = http.createServer((q, r) => { r.setHeader('content-type', 'application/json'); r.end('{"linhas":[]}'); });
+  const dono = cookie(await enviar('entrar', { senha: 'senha de teste 1' })); const u = process.env.PLANILHA_URL;
+  process.env.PLANILHA_URL = `${await ouvir(velho)}/exec`; const r = await gravar(dono); process.env.PLANILHA_URL = u; velho.close();
+  assert.equal(r.status, 502);
+});

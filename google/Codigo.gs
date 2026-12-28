@@ -1,6 +1,7 @@
 /**
  * Ponte entre as planilhas de compras e o app Tá caro?
- * Só responde a quem manda a chave certa. A planilha do dono é só lida; cada conta nova ganha uma planilha própria.
+ * Só responde a quem manda a chave certa. Lê compras e acrescenta linhas novas, sem nunca alterar ou apagar as que existem.
+ * Cada conta nova ganha uma planilha própria.
  * Precisa da permissão geral de planilhas do Google pra criar e abrir as das contas.
  */
 var ABA = 'Compras';
@@ -23,12 +24,28 @@ function doPost(e) {
   try { pedido = JSON.parse(e.postData.contents) || {}; } catch (erro) {}
   if (!chave || pedido.chave !== chave) return json_({ erro: 'chave' });
   if (pedido.acao === 'criar') return json_(criarConta_(pedido));
-  if (!pedido.usuario) return json_({ linhas: lerLinhas_(SpreadsheetApp.getActiveSpreadsheet()) });
+  if (!pedido.usuario) return json_(atender_(pedido, SpreadsheetApp.getActiveSpreadsheet()));
   // Daqui pra baixo a resposta sempre diz de quem é, pro servidor conferir.
   var conta = conta_(pedido.usuario);
   if (!conta) return json_({ usuario: pedido.usuario, erro: 'usuario' });
   if (pedido.acao === 'conta') return json_({ usuario: pedido.usuario, senha: conta.senha });
-  return json_({ usuario: pedido.usuario, linhas: lerLinhas_(SpreadsheetApp.openById(conta.planilha)) });
+  var resposta = atender_(pedido, SpreadsheetApp.openById(conta.planilha));
+  resposta.usuario = pedido.usuario;
+  return json_(resposta);
+}
+
+function atender_(pedido, planilha) {
+  if (pedido.acao !== 'compra') return { linhas: lerLinhas_(planilha) };
+  var l = pedido.linha;
+  if (!Array.isArray(l) || l.length !== CABECALHO.length) return { erro: 'pedido' };
+  var d = String(l[0]).split('-');
+  planilha.getSheetByName(ABA).appendRow([new Date(d[0], d[1] - 1, d[2], 12)].concat(l.slice(1).map(celula_)));
+  return { gravada: true };
+}
+
+/** Texto que não começa com letra ganha apóstrofo, pra não virar fórmula nem data. */
+function celula_(v) {
+  return typeof v === 'string' && !/^[a-zÀ-ÿ]/i.test(v) ? "'" + v : v;
 }
 
 function conta_(usuario) {

@@ -4,9 +4,9 @@ PWA que compara o preço da gôndola com o que já foi pago. A planilha do Googl
 
     celular -> Vercel (senha) -> /api/dados -> Apps Script (chave) -> aba "Compras"
 
-- `public/`: a tela. `calculo.js` faz as contas, `tela.js` desenha, `app.js` cuida de senha, rede e cópia offline.
+- `public/`: a tela. `calculo.js` faz as contas, `tela.js` desenha, `nova.js` cuida do formulário de compra, `app.js` cuida de senha, rede e cópia offline.
 - `api/` e `lib/`: servidor. Nenhum dado de compra fica no código nem no navegador de quem não entrou.
-- `google/Codigo.gs`: a ponte colada na planilha. Só responde com a chave. Lê a planilha do dono e cria e lê a de cada conta.
+- `google/Codigo.gs`: a ponte colada na planilha. Só responde com a chave. Lê compras, cria a planilha de cada conta e acrescenta linhas; nunca altera nem apaga as que existem.
 - `ferramentas/montar-previa.js`: gera a mesma tela como página privada no claude.ai.
 
 O repositório é público: chave, senha, endereço do Apps Script e dados de compra ficam só nas variáveis da Vercel e na planilha, nunca aqui.
