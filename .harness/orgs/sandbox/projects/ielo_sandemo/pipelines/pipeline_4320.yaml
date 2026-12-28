@@ -83,6 +83,7 @@ pipeline:
           id: Aprovar_PROD
         - id: vercel_deploy
           name: Vercel deploy
+          needs: [ Aprovar_PROD ]
           timeout: 10m
           run:
             shell: bash
