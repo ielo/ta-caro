@@ -66,6 +66,21 @@ pipeline:
         os: linux
         arch: amd64
       steps:
+        - name: Aprovar PROD
+          approval:
+            with:
+              message: Testes e scans passaram. Publicar "Ta caro" em produção?
+              execution-details: true
+              auto-reject: false
+              user-groups:
+                - _project_all_users
+              approvers-min-count: 1
+              block-executor: false
+              auto-approve: false
+              inputs: {}
+            uses: harness
+          timeout: 15m
+          id: Aprovar_PROD
         - id: vercel_deploy
           name: Vercel deploy
           timeout: 10m
@@ -83,21 +98,6 @@ pipeline:
               vercel pull --yes --environment=production
               vercel build --prod
               vercel deploy --prebuilt --prod
-        - name: Aprovar PROD
-          approval:
-            with:
-              message: Testes e scans passaram. Publicar "Ta caro" em produção?
-              execution-details: true
-              auto-reject: false
-              user-groups:
-                - _project_all_users
-              approvers-min-count: 1
-              block-executor: false
-              auto-approve: false
-              inputs: {}
-            uses: harness
-          timeout: 15m
-          id: Aprovar_PROD
         - id: smoke_test
           name: Smoke test
           needs: [ vercel_deploy ]
