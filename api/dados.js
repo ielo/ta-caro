@@ -1,14 +1,15 @@
-import { config, sessaoValida, responder, falhaDeConfig } from '../lib/sessao.js';
+import { config, sessao, responder, falhaDeConfig, falhaDaPlanilha, cookieVazio } from '../lib/sessao.js';
 import { lerPlanilha } from '../lib/planilha.js';
 
 export default async function dados(req, res) {
   if (req.method !== 'GET') return responder(res, 405, { erro: 'Use GET.' });
   let cfg; try { cfg = config(); } catch (e) { return falhaDeConfig(res, e); }
-  if (!sessaoValida(req, cfg)) return responder(res, 401, { erro: 'Entre com a senha.' });
+  const quem = sessao(req, cfg);
+  if (!quem) return responder(res, 401, { erro: 'Entre com a senha.' });
   try {
-    responder(res, 200, { linhas: await lerPlanilha(cfg) });
+    responder(res, 200, { linhas: await lerPlanilha(cfg, quem.usuario ?? undefined) });
   } catch (e) {
-    console.error(e.message); // só o motivo, nunca os dados
-    responder(res, 502, { erro: e.recado ?? 'A planilha não respondeu.' });
+    if (e.motivo === 'conta apagada') return responder(res, 401, { erro: e.recado }, cookieVazio);
+    falhaDaPlanilha(res, e);
   }
 }

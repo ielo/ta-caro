@@ -83,6 +83,7 @@ dt{color:var(--apoio)}dd{margin:0;display:grid}dd b{font-size:22px;font-weight:7
 #entrada{min-height:100dvh;background:var(--etiqueta);color:var(--tinta-etiqueta);display:grid;align-content:center;padding:32px max(24px,calc(50% - 190px))}
 #entrada h1{font-size:60px;margin-bottom:28px}
 #entrada label{font-weight:600;display:block;margin-bottom:6px}
-#senha{width:100%;height:56px;border:2px solid #111;border-radius:6px;background:#fff;color:#111;padding:0 14px;font-size:18px}
-#entrar{width:100%;height:56px;margin-top:12px;border-radius:6px;background:#111;color:#fff;font-weight:700;font-size:18px;text-align:center}
+#entrada input{width:100%;margin-bottom:14px;height:56px;border:2px solid #111;border-radius:6px;background:#fff;color:#111;padding:0 14px;font-size:18px}
+#entrar{width:100%;height:56px;margin-top:4px;border-radius:6px;background:#111;color:#fff;font-weight:700;font-size:18px;text-align:center}
 #entrar:disabled{opacity:.6}#erro{min-height:3em;margin:12px 0 0;font-weight:600}
+#trocar{height:44px;text-align:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}

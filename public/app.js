@@ -36,15 +36,30 @@ async function atualizar() {
   } finally { buscando = false; $('atualizar').disabled = false; }
 }
 
+// O mesmo formulário entra ou cadastra.
+let cadastrando = false;
+function modo(cadastro) {
+  cadastrando = cadastro;
+  $('so-cadastro').hidden = !cadastro;
+  $('usuario').required = $('convite').required = cadastro;
+  $('senha').minLength = cadastro ? 8 : 0;
+  $('senha').autocomplete = cadastro ? 'new-password' : 'current-password';
+  $('entrar').textContent = cadastro ? 'Criar conta' : 'Entrar';
+  $('trocar').textContent = cadastro ? 'Já tenho conta' : 'Criar minha conta';
+  $('erro').textContent = '';
+}
+$('trocar').addEventListener('click', () => modo(!cadastrando));
+
 $('entrada').addEventListener('submit', async (e) => {
   e.preventDefault();
-  $('entrar').disabled = true; $('erro').textContent = '';
+  $('entrar').disabled = true; $('erro').textContent = cadastrando ? 'Criando sua planilha, leva alguns segundos…' : '';
   try {
-    const r = await fetch('/api/entrar', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ senha: $('senha').value }),
+    const r = await fetch(cadastrando ? '/api/cadastrar' : '/api/entrar', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, 
+      body: JSON.stringify({ usuario: $('usuario').value, senha: $('senha').value, ...(cadastrando && { convite: $('convite').value }) }),
     });
     if (!r.ok) { $('erro').textContent = (await r.json().catch(() => ({}))).erro || 'Não deu pra entrar agora.'; return; }
-    $('senha').value = ''; $('senha').blur();
+    $('senha').value = $('convite').value = ''; $('senha').blur(); modo(false);
     await atualizar();
   } catch { $('erro').textContent = 'Sem conexão. Tente de novo.'; } finally { $('entrar').disabled = false; }
 });

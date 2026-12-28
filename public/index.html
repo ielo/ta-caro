@@ -18,11 +18,17 @@
 <body>
 <form id="entrada" hidden>
   <h1>Tá caro?</h1>
-  <input type="text" name="username" value="ta-caro" autocomplete="username" hidden>
+  <label for="usuario">Usuário</label>
+  <input id="usuario" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
   <label for="senha">Senha</label>
-  <input id="senha" type="password" autocomplete="current-password" required>
+  <input id="senha" type="password" name="password" autocomplete="current-password" required>
+  <div id="so-cadastro" hidden>
+    <label for="convite">Código de convite</label>
+    <input id="convite" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  </div>
   <button id="entrar">Entrar</button>
   <p id="erro" role="alert"></p>
+  <button type="button" id="trocar">Criar minha conta</button>
 </form>
 <!-- tela:inicio -->
 <div id="app" hidden>
