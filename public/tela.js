@@ -55,8 +55,8 @@ function desenharLista() {
       <span class="preco">${reais(p.media)}<small>${curto(p.un)}</small></span>
       <span class="apoio">${p.vezes === 1 ? '1 compra' : `média de ${p.vezes} compras`}, última em ${dia(p.ultima.data)}</span>
     </button></li>`).join('');
-  $('vazio').hidden = achados.length > 0 || !estado.produtos.length;
-  $('vazio').textContent = texto
+  $('vazio').hidden = achados.length > 0;
+  $('vazio').textContent = !estado.produtos.length ? 'Nenhuma compra na sua planilha ainda.' : texto
     ? `Você ainda não comprou nada com "${texto}"${estado.categoria ? ` em ${estado.categoria}` : ''}.`
     : 'Nada nessa categoria ainda.';
 }
@@ -154,6 +154,7 @@ export function limparTela() {
   if (estado.aberto) fechar();
   $('busca').value = '';
   mostrarDados([]);
+  $('vazio').hidden = true; // ainda não se sabe se a planilha está vazia
 }
 
 export function ligarTela({ historico = true } = {}) {

@@ -8,7 +8,7 @@ const raiz = fileURLToPath(new URL('..', import.meta.url));
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const { headers } = JSON.parse(await readFile(join(raiz, 'vercel.json'), 'utf8'));
 const apis = {};
-for (const n of ['entrar', 'sair', 'dados']) apis[`/api/${n}`] = (await import(`../api/${n}.js`)).default;
+for (const n of ['entrar', 'cadastrar', 'sair', 'dados', 'compra']) apis[`/api/${n}`] = (await import(`../api/${n}.js`)).default;
 
 export const servidor = http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
