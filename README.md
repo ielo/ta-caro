@@ -61,3 +61,6 @@ Depois: prévia por PR, busca de segredos e vulnerabilidades, aprovação antes 
 ## Testar
 
 `npm ci` e `npm test`. Os testes usam dados inventados, rodam o `Codigo.gs` de verdade numa planilha falsa e os SDKs da Harness e da Claude contra servidores falsos.
+
+
+Testes de navegador, em `testes/navegador/`: `npx playwright install chromium webkit` na primeira vez e `npm run test:navegador`. Abrem o app como iPhone (motor do Safari) e Android (Chrome), com planilha, Harness e IA de mentira. São poucos de propósito: detalhe de conta se testa em `testes/`. Ao mudar a versão do `@playwright/test`, mude junto a imagem do passo `browser_tests` no pipeline.

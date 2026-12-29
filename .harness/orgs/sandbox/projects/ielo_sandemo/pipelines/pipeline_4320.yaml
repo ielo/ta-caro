@@ -36,11 +36,30 @@ pipeline:
               set -euo pipefail
               npm ci --ignore-scripts --no-audit --no-fund
               mkdir -p test-results
-              node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results/junit.xml testes/*.test.js
+              codigo=0
+              node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results/junit.xml testes/*.test.js || codigo=$?
+              # O Node nao cria <testsuite>, e sem isso a aba Tests fica vazia.
+              sed -i -e 's|<testsuites>|<testsuites><testsuite name="codigo">|' -e 's|</testsuites>|</testsuite></testsuites>|' test-results/junit.xml
+              exit $codigo
             report:
               type: junit
               paths:
                 - test-results/junit.xml
+        - id: browser_tests
+          name: Browser tests
+          needs: [ unit_tests ]
+          timeout: 5m
+          run:
+            shell: bash
+            container:
+              image: mcr.microsoft.com/playwright:v1.63.0-noble
+            script: |-
+              set -euo pipefail
+              npx --no-install playwright test
+            report:
+              type: junit
+              paths:
+                - test-results/navegador.xml
     - id: security
       name: Security
       needs: [ verify ]
