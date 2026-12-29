@@ -71,7 +71,7 @@ pipeline:
         - id: ci_seguro
           name: CI seguro
           template:
-            uses: ci_seguro@v1
+            uses: ci_seguro@Version1
             with:
               app: ta-caro
               repo_url: https://github.com/ielo/ta-caro
