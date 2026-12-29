@@ -183,5 +183,4 @@ pipeline:
               npm install --global vercel@69.10.0
               vercel rollback "$anterior" --yes
               sh ferramentas/fumaca.sh "$APP_URL"
-              echo "Versao anterior de volta ao ar. O Run fica vermelho de proposito."
               exit 1
