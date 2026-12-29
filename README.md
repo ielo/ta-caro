@@ -4,7 +4,7 @@ PWA que compara o preço da gôndola com o que já foi pago. A planilha do Googl
 
     celular -> Vercel (senha) -> /api/dados -> Apps Script (chave) -> aba "Compras"
 
-- `public/`: a tela. `calculo.js` faz as contas, `tela.js` desenha, `nova.js` cuida do formulário de compra, `app.js` cuida de senha, rede e cópia offline.
+- `public/`: a tela. `calculo.js` faz as contas, `tela.js` desenha, `nova.js` cuida do formulário de compra, `foto.js` da foto, `app.js` cuida de senha, rede e cópia offline.
 - `api/` e `lib/`: servidor. Nenhum dado de compra fica no código nem no navegador de quem não entrou.
 - `google/Codigo.gs`: a ponte colada na planilha. Só responde com a chave. Lê compras, cria a planilha de cada conta e acrescenta linhas; nunca altera nem apaga as que existem.
 - `ferramentas/montar-previa.js`: gera a mesma tela como página privada no claude.ai.
@@ -21,6 +21,14 @@ A aba Compras é lida pelas colunas A a K, na ordem atual. Mudar a ordem quebra 
 - As senhas ficam embaralhadas (scrypt) nas propriedades do Apps Script. Pra apagar uma conta, remova `CONTA_nome` em Configurações do projeto > Propriedades do script; a planilha continua no Drive.
 
 Ao mudar o `Codigo.gs`: cole a versão nova, rode `configurar` pra autorizar e use Implantar > Gerenciar implantações > Editar > Nova versão. Assim o endereço continua o mesmo.
+
+## Foto do produto
+
+O botão "Tirar foto do produto" lê a etiqueta com a API da Claude e abre a comparação com o preço preenchido, pra pessoa conferir. Fica atrás da feature flag `foto_do_produto` (Harness FME, tratamentos `on` e `off`), avaliada no servidor em `lib/flags.js`.
+
+- Variáveis na Vercel: `HARNESS_FME_CHAVE` (SDK API key do tipo server-side, do ambiente de produção) e `ANTHROPIC_API_KEY`. Sem uma delas, ou se a Harness não responder, o recurso fica desligado e o resto funciona igual.
+- A chave de cada pessoa na flag é o usuário do app; o dono é `ta-caro`.
+- Pra API da Claude vão a foto reduzida, sem localização, e os nomes dos produtos já comprados. Preços, mercados e datas não vão. Pra Harness vão o usuário e o tratamento que ele recebeu.
 
 ## Colocar no ar
 
@@ -52,4 +60,4 @@ Depois: prévia por PR, busca de segredos e vulnerabilidades, aprovação antes 
 
 ## Testar
 
-`npm test` (sem instalar nada). Os testes usam dados inventados e rodam o `Codigo.gs` de verdade numa planilha falsa.
+`npm ci` e `npm test`. Os testes usam dados inventados, rodam o `Codigo.gs` de verdade numa planilha falsa e os SDKs da Harness e da Claude contra servidores falsos.

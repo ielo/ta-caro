@@ -132,15 +132,16 @@ function irPara(aba) {
   scrollTo(0, 0);
 }
 
-function abrir(chave) {
+function abrir(chave, preco = 0) {
   estado.aberto = estado.produtos.find((p) => p.chave === chave);
   if (!estado.aberto) return;
   estado.rolagem = scrollY;
-  estado.visto = 0; $('visto').value = '';
+  estado.visto = preco; $('visto').value = preco ? fmt.format(preco) : '';
+  $('p-foto').hidden = true;
   desenharProduto();
   $('app').hidden = true; $('produto').hidden = false;
   scrollTo(0, 0);
-  $('visto').focus(); // dentro do toque, então o iPhone já abre o teclado
+  if (!preco) $('visto').focus(); // dentro do toque, então o iPhone já abre o teclado
   if (estado.historico) history.pushState({ produto: true }, ''); // deixa o gesto de voltar do iPhone fechar o produto
 }
 
@@ -148,6 +149,23 @@ function fechar() {
   estado.aberto = null;
   $('produto').hidden = true; $('app').hidden = false;
   scrollTo(0, estado.rolagem);
+}
+
+// A leitura da foto é um palpite: a pessoa vê o que foi lido e corrige se precisar.
+export function abrirDaFoto(chave, preco) {
+  abrir(chave, preco ?? 0);
+  if (!estado.aberto) return;
+  $('p-foto').textContent = preco ? 'Lido da foto. Confira o produto e o preço.' : 'Achei o produto, mas não o preço. Digite o da etiqueta.';
+  $('p-foto').hidden = false;
+}
+
+// Produto que não está nas compras: mostra os parecidos pela primeira palavra que der resultado.
+export function procurarDaFoto(nome, preco) {
+  const palavra = nome.split(/\s+/).filter((t) => t.length > 2)
+    .find((t) => buscar(estado.produtos, t, '').length);
+  $('busca').value = palavra ?? '';
+  estado.categoria = ''; desenharChips(); desenharLista();
+  return `Li "${nome}"${preco ? ` por ${reais(preco)}` : ''}. Não achei nas suas compras.${palavra ? ' Veja os parecidos.' : ''}`;
 }
 
 export function limparTela() {
