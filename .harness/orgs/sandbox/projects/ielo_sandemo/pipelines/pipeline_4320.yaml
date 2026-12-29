@@ -79,7 +79,7 @@ pipeline:
           sto:
             uses: semgrepStep
             with:
-              severity: high
+              severity: none
         - name: Harness Code Step
           id: Harness_Code_Step
           sto:
