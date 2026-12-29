@@ -85,7 +85,7 @@ pipeline:
           sto:
             uses: harnessCodeStep
             with:
-              target_language: javascript
+              target_language: js
               app_name: ta-caro
               severity: high
     - id: deploy
