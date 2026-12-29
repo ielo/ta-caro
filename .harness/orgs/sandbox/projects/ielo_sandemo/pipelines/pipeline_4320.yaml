@@ -68,45 +68,13 @@ pipeline:
         os: linux
         arch: amd64
       steps:
-        - id: gitleaks
-          name: Gitleaks
-          sto:
-            uses: gitleaksStep
-            with:
-              severity: high
-        - id: semgrep
-          name: Semgrep
-          sto:
-            uses: semgrepStep
-            with:
-              severity: high
-        - name: Harness Code Step
-          id: Harness_Code_Step
-          sto:
-            uses: harnessCodeStep
-            with:
-              target_language: js
-              app_name: ta-caro
-              severity: high
-        - id: sbom
-          name: SBOM
+        - id: ci_seguro
+          name: CI seguro
           template:
-            uses: sbomOrchestrationStep
+            uses: ci_seguro@Version1
             with:
-              mode: generation
-              tool: Syft
-              format: spdx-json
-              source: repository
-              repourl: https://github.com/ielo/ta-caro
-              repobranch: main
-        - id: aibom
-          name: AIBOM
-          template:
-            uses: aiBomOrchestrationStep
-            with:
-              format: cyclonedx
+              app: ta-caro
               repo_url: https://github.com/ielo/ta-caro
-              variant: main
     - id: deploy
       name: Deploy
       needs: [ security ]
