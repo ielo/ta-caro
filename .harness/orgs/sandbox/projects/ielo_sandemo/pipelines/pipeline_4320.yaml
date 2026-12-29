@@ -80,6 +80,14 @@ pipeline:
             uses: semgrepStep
             with:
               severity: high
+        - name: Harness Code Step
+          id: Harness_Code_Step
+          sto:
+            uses: harnessCodeStep
+            with:
+              target_language: javascript
+              app_name: ta-caro
+              severity: high
     - id: deploy
       name: Deploy
       needs: [ security ]
