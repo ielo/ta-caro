@@ -1,6 +1,7 @@
 // Entrada do PWA: senha, busca dos dados no servidor e cópia offline neste aparelho.
 import { ligarTela, mostrarDados, avisar, limparTela } from './tela.js';
 import { ligarNova } from './nova.js';
+import { ligarFoto, mostrarFoto } from './foto.js';
 
 const $ = (id) => document.getElementById(id);
 const CHAVE = 'ta-caro:dados';
@@ -15,8 +16,16 @@ function mostrarApp() { $('entrada').hidden = true; if ($('produto').hidden && $
 function pedirSenha() {
   atual = null;
   try { localStorage.removeItem(CHAVE); } catch {}
-  limparTela();
+  limparTela(); mostrarFoto(false);
   $('app').hidden = $('produto').hidden = $('nova').hidden = true; $('entrada').hidden = false;
+}
+
+// Pergunta à parte, sem segurar a tela: flag que não responde é flag desligada.
+async function verRecursos() {
+  const deQuem = atual;
+  let foto = false;
+  try { const r = await fetch('/api/recursos', { cache: 'no-store' }); foto = r.ok && (await r.json()).foto === true; } catch {}
+  if (atual && atual === deQuem) mostrarFoto(foto);
 }
 
 async function atualizar() {
@@ -30,6 +39,7 @@ async function atualizar() {
     atual = { linhas: corpo.linhas, em: Date.now() };
     guardar(atual); mostrarApp(); mostrarDados(atual.linhas);
     avisar(`Planilha lida em ${hora(atual.em)}.`);
+    verRecursos();
   } catch (e) {
     mostrarApp();
     const motivo = navigator.onLine && !(e instanceof TypeError) ? e.message : 'Sem conexão.';
@@ -78,6 +88,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('online', () => { if (atual) atualizar(); });
 
 ligarTela();
+ligarFoto({ linhas: () => atual?.linhas ?? [], aoSairDaConta: pedirSenha });
 ligarNova({ linhas: () => atual?.linhas ?? [], aoSairDaConta: pedirSenha, aoFechar: (mudou) => { if (!$('entrada').hidden) return; mostrarApp(); if (mudou) atualizar(); } });
 atual = guardado();
 if (atual?.linhas) { mostrarApp(); mostrarDados(atual.linhas); } else atual = null;

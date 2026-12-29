@@ -39,6 +39,11 @@
       <form id="procurar" role="search"><div>
         <input id="busca" type="search" placeholder="Qual produto?" aria-label="Buscar produto" autocomplete="off" autocorrect="off" enterkeyhint="search">
         <button type="button" id="limpar" aria-label="Limpar busca" hidden>×</button></div></form>
+      <div id="foto" hidden>
+        <button type="button" id="fotografar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h4L9 5h6l2 2.5h4V19H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Tirar foto do produto</button>
+        <input id="foto-arquivo" type="file" accept="image/*" capture="environment" hidden>
+        <p id="foto-recado" role="status"></p>
+      </div>
       <div id="chips" class="chips" role="group" aria-label="Categorias"></div>
       <ul id="lista"></ul>
       <p id="vazio" hidden></p>
@@ -69,6 +74,7 @@
     <h1 id="p-nome"></h1>
     <label for="visto" id="p-un"></label>
     <div class="digita"><span aria-hidden="true">R$</span><input id="visto" type="text" inputmode="numeric" placeholder="0,00" autocomplete="off"></div>
+    <p id="p-foto" hidden></p>
   </div>
   <div id="veredito" role="status" data-tom="espera"></div>
   <dl id="p-fatos"></dl>
