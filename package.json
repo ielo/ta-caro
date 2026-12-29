@@ -1,4 +1,5 @@
 { "name": "ta-caro", "version": "1.0.0", "private": true, "type": "module",
   "engines": { "node": "22.x" },
-  "scripts": { "dev": "node ferramentas/servidor-local.js", "test": "node --test testes/*.test.js" },
-  "dependencies": { "@anthropic-ai/sdk": "^1.25.0", "@splitsoftware/splitio": "^11.13.0" } }
+  "scripts": { "dev": "node ferramentas/servidor-local.js", "test": "node --test testes/*.test.js", "test:navegador": "playwright test" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0", "@splitsoftware/splitio": "^11.13.0" },
+  "devDependencies": { "@playwright/test": "1.63.0" } }

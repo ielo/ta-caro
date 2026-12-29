@@ -5,3 +5,5 @@ node_modules
 *.local.json
 .node
 report.xml
+test-results
+resultados-navegador
