@@ -88,6 +88,25 @@ pipeline:
               target_language: js
               app_name: ta-caro
               severity: high
+        - id: sbom
+          name: SBOM
+          template:
+            uses: sbomOrchestrationStep
+            with:
+              mode: generation
+              tool: Syft
+              format: spdx-json
+              source: repository
+              repourl: https://github.com/ielo/ta-caro
+              repobranch: main
+        - id: aibom
+          name: AIBOM
+          template:
+            uses: aiBomOrchestrationStep
+            with:
+              format: cyclonedx
+              repo_url: https://github.com/ielo/ta-caro
+              variant: main
     - id: deploy
       name: Deploy
       needs: [ security ]
