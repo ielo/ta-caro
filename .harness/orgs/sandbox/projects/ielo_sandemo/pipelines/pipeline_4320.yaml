@@ -87,61 +87,17 @@ pipeline:
               block-executor: false
               auto-approve: false
               inputs: {}
-        - id: vercel_deploy
-          name: Vercel deploy
+        - id: cd_vercel
+          name: CD Vercel
           needs: [ Aprovar_PROD ]
-          timeout: 10m
-          run:
-            shell: bash
-            container:
-              image: node:22
-            env:
-              APP_URL: ${{ inputs.APP_URL }}
-              VERCEL_TOKEN: <+secrets.getValue("vercel_token")>
-              VERCEL_ORG_ID: <+secrets.getValue("vercel_org_id")>
-              VERCEL_PROJECT_ID: <+secrets.getValue("vercel_project_id")>
-            script: |-
-              set -euo pipefail
-              npm install --global vercel@69.10.0
-              no_ar() { vercel inspect "$1" --json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).id || ""'; }
-              vercel pull --yes --environment=production
-              anterior=$(no_ar "$APP_URL")
-              case "$anterior" in dpl_*) ;; *) echo "Nao achei a versao atual. Nada foi publicado."; exit 1;; esac
-              echo "$anterior" > .versao_anterior
-              echo "Versao no ar antes do deploy: $anterior"
-              vercel build --prod
-              vercel deploy --prebuilt --prod | tee .saida_deploy
-              nova=$(grep -oE 'https://[A-Za-z0-9.-]+\.vercel\.app' .saida_deploy | tail -1)
-              if [ "$(no_ar "$APP_URL")" != "$(no_ar "$nova")" ]; then
-                echo "Dominio ainda na versao antiga. Promovendo a nova."
-                vercel promote "$nova" --yes
-              fi
-        - id: smoke_test
-          name: Smoke test e volta automatica
-          needs: [ vercel_deploy ]
-          timeout: 8m
-          run:
-            shell: bash
-            container:
-              image: node:22
-            env:
-              APP_URL: ${{ inputs.APP_URL }}
-              SIMULAR_FALHA: ${{ inputs.SIMULAR_FALHA }}
-              VERCEL_TOKEN: <+secrets.getValue("vercel_token")>
-              VERCEL_ORG_ID: <+secrets.getValue("vercel_org_id")>
-              VERCEL_PROJECT_ID: <+secrets.getValue("vercel_project_id")>
-            script: |-
-              set -euo pipefail
-              if [ "$SIMULAR_FALHA" != "sim" ] && sh ferramentas/fumaca.sh "$APP_URL"; then exit 0; fi
-              anterior=$(cat .versao_anterior)
-              echo "SMOKE TEST FALHOU. Voltando para $anterior"
-              npm install --global vercel@69.10.0
-              vercel rollback "$anterior" --yes
-              sh ferramentas/fumaca.sh "$APP_URL"
-              exit 1
+          template:
+            uses: cd_vercel@Version1
+            with:
+              app_url: ${{ inputs.APP_URL }}
+              simular_falha: ${{ inputs.SIMULAR_FALHA }}
         - id: jira_resolver
           name: Jira resolver
-          needs: [ smoke_test ]
+          needs: [ cd_vercel ]
           if: <+OnPipelineSuccess> && <+codebase.commitMessage.contains("TC-")>
           timeout: 5m
           on-failure:

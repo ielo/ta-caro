@@ -50,11 +50,11 @@ O pipeline fica em `.harness/orgs/sandbox/projects/ielo_sandemo/pipelines/pipeli
 
     chamado no Jira -> PR com TC-número -> Verify -> Security -> aprovação -> deploy -> smoke test -> chamado resolvido
 
-1. **Verify:** testes de código e de navegador, com o resultado na aba Tests. O passo Coverage (`ferramentas/cobertura.sh`) envia a cobertura pra Harness. Não recebe nenhum segredo da Vercel.
+1. **Verify:** usa o template `ci_node`, versão `Version1`. Roda testes de código e de navegador, com o resultado na aba Tests. O passo Coverage (`ferramentas/cobertura.sh`) envia a cobertura pra Harness. Não recebe nenhum segredo da Vercel.
 2. **Security:** usa o template `ci_seguro`, versão `Version1`, guardado na Harness. Procura segredos (Gitleaks) e código inseguro (Semgrep e Harness Code) e lista os componentes do app (SBOM) e os de IA (AIBOM).
 3. **Deploy**, só na `main`:
    - espera a aprovação de uma pessoa;
-   - anota a versão que está no ar e publica a nova com a CLI da Vercel;
+   - chama o template `cd_vercel`, versão `Version1`, que anota a versão que está no ar e publica a nova com a CLI da Vercel;
    - `ferramentas/fumaca.sh` confere que o app abre e que `/api/dados` responde 401 sem senha. Se falhar, volta pra versão anterior e o Run termina em erro;
    - muda o chamado do Jira pra Resolvido, e o próprio Jira avisa quem pediu.
 
@@ -72,7 +72,7 @@ Comece o **título do PR** com o número: `TC-1 Compara o mês com o anterior`. 
 | --- | --- |
 | Harness, segredos | `vercel_token` (limitado a este projeto), `vercel_org_id`, `vercel_project_id` |
 | Harness, conectores | `my_github` e `jira_demo` |
-| Harness, outros | template `ci_seguro`, política, gatilho de push na `main` e as flags `foto_do_produto` e `onde_mais_barato` |
+| Harness, outros | templates `ci_node`, `ci_seguro` e `cd_vercel`, política, gatilho de push na `main` e as flags `foto_do_produto` e `onde_mais_barato` |
 | Vercel | `SENHA_APP`, `PLANILHA_URL`, `PLANILHA_CHAVE`, `CODIGO_CONVITE`, `HARNESS_FME_CHAVE`, `ANTHROPIC_API_KEY`, como Secret: o `vercel pull` não devolve esses valores, então eles não passam pela Harness |
 
 ### Bom saber
