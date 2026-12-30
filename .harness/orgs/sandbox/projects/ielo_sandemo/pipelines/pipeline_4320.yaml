@@ -37,7 +37,11 @@ pipeline:
               npm ci --ignore-scripts --no-audit --no-fund
               mkdir -p test-results
               codigo=0
-              node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results/junit.xml testes/*.test.js || codigo=$?
+              node --test --experimental-test-coverage --test-coverage-exclude='testes/**' --test-coverage-exclude='ferramentas/**' \
+                --test-reporter=spec --test-reporter-destination=stdout \
+                --test-reporter=junit --test-reporter-destination=test-results/junit.xml \
+                --test-reporter=lcov --test-reporter-destination=test-results/lcov.info \
+                testes/*.test.js || codigo=$?
               # O Node nao cria <testsuite>, e sem isso a aba Tests fica vazia.
               sed -i -e 's|<testsuites>|<testsuites><testsuite name="codigo">|' -e 's|</testsuites>|</testsuite></testsuites>|' test-results/junit.xml
               exit $codigo
@@ -60,6 +64,21 @@ pipeline:
               type: junit
               paths:
                 - test-results/navegador.xml
+        - id: coverage
+          name: Coverage
+          needs: [ browser_tests ]
+          timeout: 3m
+          on-failure:
+            - errors:
+                - all
+              action: ignore
+          run:
+            shell: bash
+            container:
+              image: node:22
+            env:
+              CI_ENABLE_HARNESS_ANNOTATIONS: "true"
+            script: ./ferramentas/cobertura.sh test-results
     - id: security
       name: Security
       needs: [ verify ]
