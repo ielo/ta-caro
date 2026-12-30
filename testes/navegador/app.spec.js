@@ -64,6 +64,23 @@ test('o resumo compara o mês com o anterior', async ({ app }) => {
   await expect(comparacao).toContainText(/R\$\s52,00 a menos que em dez 26/);
 });
 
+test('a lista diz há quanto tempo foi a última compra, e o produto mostra a data', async ({ app }) => {
+  const apoios = app.locator('#lista .apoio');
+  const em = async (data) => {
+    await app.clock.setFixedTime(new Date(`${data}T12:00:00`));
+    const resposta = app.waitForResponse('**/api/dados');
+    await app.getByRole('button', { name: 'Atualizar' }).click();
+    await resposta;
+  };
+  await em('2026-12-10');
+  await expect(apoios).toHaveText(['média de 2 compras, última hoje', '1 compra, última hoje']);
+  await em('2026-12-15');
+  await expect(apoios).toHaveText(['média de 2 compras, última há 5 dias', '1 compra, última há 5 dias']);
+  await app.locator('#lista').getByRole('button', { name: /Café 500g/ }).click();
+  await expect(app.locator('#p-fatos')).toContainText('Mercado B, 10/12');
+  await expect(app.locator('#p-historico .quando')).toHaveText(['10/12', '10/11']);
+});
+
 test('a flag mostra onde está mais barato', async ({ app, mundo }) => {
   const onde = app.getByRole('region', { name: 'Onde está mais barato' });
   const atualizar = async () => {

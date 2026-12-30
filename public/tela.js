@@ -52,12 +52,13 @@ function desenharChips() {
 function desenharLista() {
   const texto = $('busca').value.trim();
   const achados = buscar(estado.produtos, texto, estado.categoria);
+  const hoje = hojeLocal();
   $('limpar').hidden = !texto;
   $('lista').innerHTML = achados.map((p) => `
     <li><button type="button" data-chave="${esc(p.chave)}">
       <span class="nome">${esc(p.produto)}</span>
       <span class="preco">${reais(p.media)}<small>${curto(p.un)}</small></span>
-      <span class="apoio">${p.vezes === 1 ? '1 compra' : `média de ${p.vezes} compras`}, última em ${dia(p.ultima.data)}</span>
+      <span class="apoio">${p.vezes === 1 ? '1 compra' : `média de ${p.vezes} compras`}, última ${haQuanto(p.ultima.data, hoje)}</span>
     </button></li>`).join('');
   $('vazio').hidden = achados.length > 0;
   $('vazio').textContent = !estado.produtos.length ? 'Nenhuma compra na sua planilha ainda.' : texto
