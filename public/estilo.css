@@ -47,6 +47,10 @@ h2{margin:0;font-size:17px;font-weight:700}
 summary{padding:14px 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 details ul{padding:0 0 12px 14px;border-left:4px solid var(--etiqueta);margin-bottom:14px}
 details li{padding:7px 0}details li .preco{font-size:16px}
+#comparacao{padding-top:18px}#comparacao dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;border:0}
+#comparacao dl>div{display:block;min-width:0;margin:0;padding:12px;border:0;border-radius:6px;background:var(--campo)}
+#comparacao dt{color:var(--apoio);font-size:14px}#comparacao dd{margin:0;font-size:clamp(18px,5.6vw,24px);font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#comparacao p{margin:0;padding-top:8px;font-weight:600}
 #r-total{font-size:clamp(40px,13vw,60px);line-height:1;font-weight:850;font-stretch:80%;letter-spacing:-.02em;padding-block:10px 6px}
 #r-desconto{color:var(--apoio);padding-bottom:14px}
 #r-categorias li{padding:10px 0;align-items:center}

@@ -40,27 +40,45 @@ O botão "Tirar foto do produto" lê a etiqueta com a API da Claude e abre a com
 Trocar `SENHA_APP` ou `PLANILHA_CHAVE` e reimplantar derruba todos os aparelhos.
 Ao mudar arquivos de `public/`, suba o número em `VERSAO` no `sw.js`.
 
-## CI/CD com Harness
+## Do código à produção, com a Harness
 
-`.harness/ta-caro.yaml`, em máquinas Linux do Harness Cloud:
+O pipeline fica em `.harness/orgs/sandbox/projects/ielo_sandemo/pipelines/pipeline_4320.yaml` e roda em máquinas Linux do Harness Cloud. Todo push na `main` dispara um Run.
 
-1. **Verificar** (todo push na main e todo PR): testes, com o resultado na aba Tests. Não recebe nenhum segredo.
-2. **Publicar** (só na main): `vercel pull`, `vercel build --prod`, `vercel deploy --prebuilt --prod`, e depois `ferramentas/fumaca.sh` confere que o app abre e que `/api/dados` responde 401 sem senha.
+    chamado no Jira -> commit com TC-número -> Verify -> Security -> aprovação -> deploy -> smoke test -> chamado resolvido
 
-O deploy automático da Vercel está desligado em `vercel.json` (`git.deploymentEnabled: false`), então só o pipeline da Harness publica.
+1. **Verify:** testes de código e de navegador, com o resultado na aba Tests. O passo Coverage (`ferramentas/cobertura.sh`) envia a cobertura pra Harness. Não recebe nenhum segredo da Vercel.
+2. **Security:** usa o template `ci_seguro`, versão `Version1`, guardado na Harness. Procura segredos (Gitleaks) e código inseguro (Semgrep e Harness Code) e lista os componentes do app (SBOM) e os de IA (AIBOM).
+3. **Deploy**, só na `main`:
+   - espera a aprovação de uma pessoa;
+   - anota a versão que está no ar e publica a nova com a CLI da Vercel;
+   - `ferramentas/fumaca.sh` confere que o app abre e que `/api/dados` responde 401 sem senha. Se falhar, volta pra versão anterior e o Run termina em erro;
+   - `ferramentas/chamado.sh` acha o chamado, e o pipeline comenta nele e muda o status pra Resolvido.
+
+Uma política (OPA), também guardada na Harness, exige os scanners e a aprovação humana antes de qualquer passo que publique.
+
+O deploy automático da Vercel está desligado em `vercel.json` (`git.deploymentEnabled: false`), então só o pipeline publica.
+
+### Ligar uma entrega a um chamado
+
+Comece o commit com o número: `TC-1 Compara o mês com o anterior`. O pipeline olha os commits que o PR trouxe e usa **um** chamado, o do commit mais recente que tiver número. Sem número, pula o Jira. Falha no Jira ou no envio da cobertura aparece no passo, mas não barra nem desfaz o deploy.
+
+### O que precisa existir
 
 | Onde | O quê |
 | --- | --- |
-| Harness | `vercel_token` (limitado a este projeto), `vercel_org_id`, `vercel_project_id`, conector GitHub `github_ielo` |
-| Vercel | `SENHA_APP`, `PLANILHA_URL`, `PLANILHA_CHAVE`, `CODIGO_CONVITE`, como Secret: o `vercel pull` não devolve esses valores, então eles não passam pela Harness |
+| Harness, segredos | `vercel_token` (limitado a este projeto), `vercel_org_id`, `vercel_project_id` |
+| Harness, conectores | `my_github` e `jira_demo` |
+| Harness, outros | template `ci_seguro`, política, gatilho de push na `main` e a flag `foto_do_produto` |
+| Vercel | `SENHA_APP`, `PLANILHA_URL`, `PLANILHA_CHAVE`, `CODIGO_CONVITE`, `HARNESS_FME_CHAVE`, `ANTHROPIC_API_KEY`, como Secret: o `vercel pull` não devolve esses valores, então eles não passam pela Harness |
 
-Falta criar na Harness: projeto `ta_caro`, conector, segredos, pipeline remoto apontando pra este arquivo e dois gatilhos (push na main e PR). Como o repositório é público, o gatilho de PR só deve aceitar PRs do dono.
+### Bom saber
 
-Depois: prévia por PR, busca de segredos e vulnerabilidades, aprovação antes de publicar, volta automática (`vercel rollback`) se a conferência falhar, aviso no celular.
+- **Mudou o próprio pipeline?** O primeiro Run depois do merge pode usar o YAML antigo. Aborte, use Reload from Git e inicie um Run novo, não um Re-run.
+- **Demonstrar a volta automática:** rode com `SIMULAR_FALHA` igual a `sim`. Publica de verdade e volta em seguida.
+- As branches `demo/*` têm falhas de propósito. Não mescle.
 
 ## Testar
 
 `npm ci` e `npm test`. Os testes usam dados inventados, rodam o `Codigo.gs` de verdade numa planilha falsa e os SDKs da Harness e da Claude contra servidores falsos.
-
 
 Testes de navegador, em `testes/navegador/`: `npx playwright install chromium webkit` na primeira vez e `npm run test:navegador`. Abrem o app como iPhone (motor do Safari) e Android (Chrome), com planilha, Harness e IA de mentira. São poucos de propósito: detalhe de conta se testa em `testes/`. Ao mudar a versão do `@playwright/test`, mude junto a imagem do passo `browser_tests` no pipeline.

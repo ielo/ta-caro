@@ -28,3 +28,12 @@ test('veredito', () => {
   assert.equal(C.comparar(suco, 15).descontoNoCaixa, true); assert.equal(C.comparar(suco, 20).descontoNoCaixa, false);
 });
 test('resumo por mês', () => { assert.equal(C.resumir(compras, '2026-02').pago, 17); assert.deepEqual(C.meses(compras), ['2026-02', '2026-01']); });
+test('compara o mês com o anterior', () => {
+  const ver = (hoje, lista = compras) => { const c = C.compararMeses(lista, hoje); return [c.anterior, c.pagoAnterior, c.atual, c.pagoAtual, c.diferenca]; };
+  assert.deepEqual(ver('2026-02-15'), ['2026-01', 16, '2026-02', 17, 1]);
+  assert.deepEqual(ver('2026-03-01'), ['2026-02', 17, '2026-03', 0, -17]);
+  assert.deepEqual(ver('2026-01-31'), ['2025-12', 0, '2026-01', 16, 16]);
+  assert.deepEqual(ver('2026-02-15', []), ['2026-01', 0, '2026-02', 0, 0]);
+  const quebrados = [0.1, 0.2].map((pago) => ({ data: '2026-02-01', pago, desconto: 0, categoria: 'x' }));
+  assert.equal(C.compararMeses([...quebrados, { data: '2026-01-01', pago: 0.3, desconto: 0, categoria: 'x' }], '2026-02-15').diferenca, 0);
+});

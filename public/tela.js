@@ -1,6 +1,6 @@
 // Tudo que aparece na tela. Não sabe de onde os dados vêm: recebe as linhas prontas.
 import {
-  lerCompras, agruparProdutos, buscar, comparar, agruparIdas, meses, resumir,
+  lerCompras, agruparProdutos, buscar, comparar, agruparIdas, meses, resumir, compararMeses,
 } from './calculo.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,6 +11,7 @@ const qtdFmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 const NOMES_MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const anoAtual = () => String(new Date().getFullYear());
 const dia = (iso) => { const [a, m, d] = iso.split('-'); return a === anoAtual() ? `${d}/${m}` : `${d}/${m}/${a.slice(2)}`; };
+const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const mesNome = (am) => { const [a, m] = am.split('-'); return NOMES_MES[m - 1] + (a === anoAtual() ? '' : ` ${a.slice(2)}`); };
 const porUn = (un) => (un === 'KG' ? 'o kg' : 'a unidade');
 const curto = (un) => (un === 'KG' ? '/kg' : '');
@@ -110,7 +111,16 @@ function desenharCompras() {
     </details>`).join('');
 }
 
+function desenharComparacao() {
+  const c = compararMeses(estado.compras, hojeLocal());
+  $('c-anterior').textContent = mesNome(c.anterior); $('c-pago-anterior').textContent = reais(c.pagoAnterior);
+  $('c-atual').textContent = `${mesNome(c.atual)}, até agora`; $('c-pago-atual').textContent = reais(c.pagoAtual);
+  $('c-diferenca').textContent = !c.diferenca ? 'Os dois meses estão iguais'
+    : `${reais(Math.abs(c.diferenca))} a ${c.diferenca > 0 ? 'mais' : 'menos'} que em ${mesNome(c.anterior)}`;
+}
+
 function desenharResumo() {
+  desenharComparacao();
   const ms = meses(estado.compras);
   if (!ms.includes(estado.mes)) estado.mes = '';
   $('meses').innerHTML = [['', 'Tudo'], ...ms.map((m) => [m, mesNome(m)])]
