@@ -185,15 +185,17 @@ pipeline:
               image: node:22
             script: |-
               set -euo pipefail
-              chamado=$(./ferramentas/chamado.sh)
-              echo "Chamado desta entrega: $chamado"
-              echo "CHAMADO=$chamado" >> "$HARNESS_OUTPUT"
+              CHAMADO=$(./ferramentas/chamado.sh)
+              export CHAMADO
+              echo "Chamado desta entrega: $CHAMADO"
+              # A Harness le este arquivo e entrega o valor aos passos seguintes.
+              if [ -n "${DRONE_OUTPUT:-}" ]; then echo "CHAMADO=$CHAMADO" >> "$DRONE_OUTPUT"; fi
             outputs:
               - CHAMADO
         - id: jira_comentar
           name: Jira comentar
           needs: [ chamado ]
-          if: "'<+steps.chamado.output.CHAMADO>' != 'nenhum'"
+          if: "'<+steps.chamado.output.outputVariables.CHAMADO>' != 'nenhum'"
           timeout: 5m
           on-failure:
             - errors:
@@ -203,13 +205,13 @@ pipeline:
             uses: jiraUpdate@1.0.0
             with:
               connector: jira_demo
-              issue: ${{ steps.chamado.output.CHAMADO }}
+              issue: <+steps.chamado.output.outputVariables.CHAMADO>
               fields:
                 - Comment: "Em produção e verificado: ${{ inputs.APP_URL }}"
         - id: jira_resolver
           name: Jira resolver
           needs: [ jira_comentar ]
-          if: "'<+steps.chamado.output.CHAMADO>' != 'nenhum'"
+          if: "'<+steps.chamado.output.outputVariables.CHAMADO>' != 'nenhum'"
           timeout: 5m
           on-failure:
             - errors:
@@ -219,5 +221,5 @@ pipeline:
             uses: jiraUpdate@1.0.0
             with:
               connector: jira_demo
-              issue: ${{ steps.chamado.output.CHAMADO }}
+              issue: <+steps.chamado.output.outputVariables.CHAMADO>
               status: Resolvido
