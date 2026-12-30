@@ -171,25 +171,9 @@ pipeline:
               vercel rollback "$anterior" --yes
               sh ferramentas/fumaca.sh "$APP_URL"
               exit 1
-        - id: jira_comentar
-          name: Jira comentar
-          needs: [ smoke_test ]
-          if: <+OnPipelineSuccess> && <+codebase.commitMessage.contains("TC-")>
-          timeout: 5m
-          on-failure:
-            - errors:
-                - all
-              action: ignore
-          deploy:
-            uses: jiraUpdate@1.0.0
-            with:
-              connector: jira_demo
-              issue: <+codebase.commitMessage.replaceAll("(?s).*?(TC-[0-9]+).*", "$1")>
-              fields:
-                - Comment: "Em produção e verificado: ${{ inputs.APP_URL }}"
         - id: jira_resolver
           name: Jira resolver
-          needs: [ jira_comentar ]
+          needs: [ smoke_test ]
           if: <+OnPipelineSuccess> && <+codebase.commitMessage.contains("TC-")>
           timeout: 5m
           on-failure:
