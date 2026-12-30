@@ -52,7 +52,7 @@ O pipeline fica em `.harness/orgs/sandbox/projects/ielo_sandemo/pipelines/pipeli
    - espera a aprovação de uma pessoa;
    - anota a versão que está no ar e publica a nova com a CLI da Vercel;
    - `ferramentas/fumaca.sh` confere que o app abre e que `/api/dados` responde 401 sem senha. Se falhar, volta pra versão anterior e o Run termina em erro;
-   - comenta no chamado do Jira e muda o status dele pra Resolvido.
+   - muda o chamado do Jira pra Resolvido, e o próprio Jira avisa quem pediu.
 
 Uma política (OPA), também guardada na Harness, exige os scanners e a aprovação humana antes de qualquer passo que publique.
 
@@ -60,7 +60,7 @@ O deploy automático da Vercel está desligado em `vercel.json` (`git.deployment
 
 ### Ligar uma entrega a um chamado
 
-Comece o **título do PR** com o número: `TC-1 Compara o mês com o anterior`. No merge, o GitHub leva o título pro commit, e a própria Harness tira o número dali (`<+codebase.commitMessage>`). Vale um chamado por PR. Sem número, os passos do Jira são pulados. Falha no Jira ou no envio da cobertura aparece no passo, mas não barra nem desfaz o deploy.
+Comece o **título do PR** com o número: `TC-1 Compara o mês com o anterior`. No merge, o GitHub leva o título pro commit, e a própria Harness tira o número dali (`<+codebase.commitMessage>`). Vale um chamado por PR. Sem número, o passo do Jira é pulado. Falha no Jira ou no envio da cobertura aparece no passo, mas não barra nem desfaz o deploy.
 
 ### O que precisa existir
 
