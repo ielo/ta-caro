@@ -44,7 +44,7 @@ Ao mudar arquivos de `public/`, suba o número em `VERSAO` no `sw.js`.
 
 O pipeline fica em `.harness/orgs/sandbox/projects/ielo_sandemo/pipelines/pipeline_4320.yaml` e roda em máquinas Linux do Harness Cloud. Todo push na `main` dispara um Run.
 
-    chamado no Jira -> commit com TC-número -> Verify -> Security -> aprovação -> deploy -> smoke test -> chamado resolvido
+    chamado no Jira -> PR com TC-número -> Verify -> Security -> aprovação -> deploy -> smoke test -> chamado resolvido
 
 1. **Verify:** testes de código e de navegador, com o resultado na aba Tests. O passo Coverage (`ferramentas/cobertura.sh`) envia a cobertura pra Harness. Não recebe nenhum segredo da Vercel.
 2. **Security:** usa o template `ci_seguro`, versão `Version1`, guardado na Harness. Procura segredos (Gitleaks) e código inseguro (Semgrep e Harness Code) e lista os componentes do app (SBOM) e os de IA (AIBOM).
@@ -52,7 +52,7 @@ O pipeline fica em `.harness/orgs/sandbox/projects/ielo_sandemo/pipelines/pipeli
    - espera a aprovação de uma pessoa;
    - anota a versão que está no ar e publica a nova com a CLI da Vercel;
    - `ferramentas/fumaca.sh` confere que o app abre e que `/api/dados` responde 401 sem senha. Se falhar, volta pra versão anterior e o Run termina em erro;
-   - `ferramentas/chamado.sh` acha o chamado, e o pipeline comenta nele e muda o status pra Resolvido.
+   - comenta no chamado do Jira e muda o status dele pra Resolvido.
 
 Uma política (OPA), também guardada na Harness, exige os scanners e a aprovação humana antes de qualquer passo que publique.
 
@@ -60,7 +60,7 @@ O deploy automático da Vercel está desligado em `vercel.json` (`git.deployment
 
 ### Ligar uma entrega a um chamado
 
-Comece o commit com o número: `TC-1 Compara o mês com o anterior`. O pipeline olha os commits que o PR trouxe e usa **um** chamado, o do commit mais recente que tiver número. Sem número, pula o Jira. Falha no Jira ou no envio da cobertura aparece no passo, mas não barra nem desfaz o deploy.
+Comece o **título do PR** com o número: `TC-1 Compara o mês com o anterior`. No merge, o GitHub leva o título pro commit, e a própria Harness tira o número dali (`<+codebase.commitMessage>`). Vale um chamado por PR. Sem número, os passos do Jira são pulados. Falha no Jira ou no envio da cobertura aparece no passo, mas não barra nem desfaz o deploy.
 
 ### O que precisa existir
 

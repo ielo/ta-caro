@@ -171,31 +171,10 @@ pipeline:
               vercel rollback "$anterior" --yes
               sh ferramentas/fumaca.sh "$APP_URL"
               exit 1
-        - id: chamado
-          name: Achar chamado
-          needs: [ smoke_test ]
-          timeout: 2m
-          on-failure:
-            - errors:
-                - all
-              action: ignore
-          run:
-            shell: bash
-            container:
-              image: node:22
-            script: |-
-              set -euo pipefail
-              CHAMADO=$(./ferramentas/chamado.sh)
-              export CHAMADO
-              echo "Chamado desta entrega: $CHAMADO"
-              # A Harness le este arquivo e entrega o valor aos passos seguintes.
-              if [ -n "${DRONE_OUTPUT:-}" ]; then echo "CHAMADO=$CHAMADO" >> "$DRONE_OUTPUT"; fi
-            outputs:
-              - CHAMADO
         - id: jira_comentar
           name: Jira comentar
-          needs: [ chamado ]
-          if: "'<+steps.chamado.output.outputVariables.CHAMADO>' != 'nenhum'"
+          needs: [ smoke_test ]
+          if: <+OnPipelineSuccess> && <+codebase.commitMessage.contains("TC-")>
           timeout: 5m
           on-failure:
             - errors:
@@ -205,13 +184,13 @@ pipeline:
             uses: jiraUpdate@1.0.0
             with:
               connector: jira_demo
-              issue: <+steps.chamado.output.outputVariables.CHAMADO>
+              issue: <+codebase.commitMessage.replaceAll("(?s).*?(TC-[0-9]+).*", "$1")>
               fields:
                 - Comment: "Em produção e verificado: ${{ inputs.APP_URL }}"
         - id: jira_resolver
           name: Jira resolver
           needs: [ jira_comentar ]
-          if: "'<+steps.chamado.output.outputVariables.CHAMADO>' != 'nenhum'"
+          if: <+OnPipelineSuccess> && <+codebase.commitMessage.contains("TC-")>
           timeout: 5m
           on-failure:
             - errors:
@@ -221,5 +200,5 @@ pipeline:
             uses: jiraUpdate@1.0.0
             with:
               connector: jira_demo
-              issue: <+steps.chamado.output.outputVariables.CHAMADO>
+              issue: <+codebase.commitMessage.replaceAll("(?s).*?(TC-[0-9]+).*", "$1")>
               status: Resolvido
