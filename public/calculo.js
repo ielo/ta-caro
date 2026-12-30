@@ -99,6 +99,28 @@ export function comparar(p, visto) {
   };
 }
 
+// O último preço pago em cada mercado, do mais barato pro mais caro. Com um mercado só não há o que comparar.
+export function porMercado(p) {
+  const mapa = new Map();
+  for (const c of p.compras) {
+    const chave = semAcento(c.mercado), antes = mapa.get(chave);
+    if (chave && (!antes || c.data >= antes.data)) mapa.set(chave, c);
+  }
+  if (mapa.size < 2) return [];
+  return [...mapa.values()].sort((a, b) => centavos(a.unitario) - centavos(b.unitario) || b.data.localeCompare(a.data));
+}
+
+export function haQuanto(data, hoje) {
+  const dias = Math.round((Date.parse(hoje) - Date.parse(data)) / 864e5);
+  if (dias <= 0) return 'hoje';
+  if (dias === 1) return 'ontem';
+  if (dias < 30) return `há ${dias} dias`;
+  const meses = Math.floor(dias / 30.44) || 1;
+  if (meses < 12) return `há ${meses} ${meses === 1 ? 'mês' : 'meses'}`;
+  const anos = Math.floor(meses / 12);
+  return `há ${anos} ${anos === 1 ? 'ano' : 'anos'}`;
+}
+
 export function agruparIdas(compras) {
   const mapa = new Map();
   for (const c of compras) {

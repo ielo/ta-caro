@@ -1,6 +1,6 @@
 // Tudo que aparece na tela. Não sabe de onde os dados vêm: recebe as linhas prontas.
 import {
-  lerCompras, agruparProdutos, buscar, comparar, agruparIdas, meses, resumir, compararMeses,
+  lerCompras, agruparProdutos, buscar, comparar, agruparIdas, meses, resumir, compararMeses, porMercado, haQuanto,
 } from './calculo.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +17,7 @@ const porUn = (un) => (un === 'KG' ? 'o kg' : 'a unidade');
 const curto = (un) => (un === 'KG' ? '/kg' : '');
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-const estado = { compras: [], produtos: [], categoria: '', mes: '', aberto: null, visto: 0, aba: 'consultar', rolagem: 0, historico: true };
+const estado = { compras: [], produtos: [], categoria: '', mes: '', aberto: null, visto: 0, aba: 'consultar', rolagem: 0, historico: true, mercados: false };
 
 export function mostrarDados(linhas) {
   const { compras, ignoradas } = lerCompras(linhas);
@@ -32,6 +32,9 @@ export function mostrarDados(linhas) {
     estado.aberto ? desenharProduto() : fechar();
   }
 }
+
+// Atrás da feature flag onde_mais_barato: nasce escondida.
+export function mostrarMercados(ligado) { estado.mercados = ligado; if (estado.aberto) desenharMercados(); }
 
 export function avisar(texto) { $('aviso').textContent = texto; }
 
@@ -72,6 +75,7 @@ function desenharProduto() {
     linha('Média paga', p.media, p.vezes === 1 ? 'só 1 compra até agora' : `em ${p.vezes} compras`)
     + linha('Menor', p.menor.unitario, `${p.menor.mercado}, ${dia(p.menor.data)}`)
     + linha('Último', p.ultima.unitario, `${p.ultima.mercado}, ${dia(p.ultima.data)}`);
+  desenharMercados();
   const teto = Math.max(...p.compras.map((c) => c.etiqueta), p.media);
   $('p-historico').innerHTML = [...p.compras].reverse().map((c) => `
     <li><span class="quando">${dia(c.data)}</span>
@@ -79,6 +83,14 @@ function desenharProduto() {
       <span class="valor">${reais(c.unitario)}</span>
       <span class="apoio">${esc(c.mercado)}${c.etiqueta - c.unitario >= 0.01 ? `, etiqueta ${reais(c.etiqueta)}` : ''}</span></li>`).join('');
   desenharVeredito();
+}
+
+function desenharMercados() {
+  const mercados = estado.mercados ? porMercado(estado.aberto) : [];
+  $('p-mercados').hidden = !mercados.length;
+  $('p-onde').innerHTML = mercados.map((c) => `
+    <li><span class="nome">${esc(c.mercado)}</span><span class="preco">${reais(c.unitario)}<small>${curto(c.un)}</small></span>
+      <span class="apoio">${haQuanto(c.data, hojeLocal())}</span></li>`).join('');
 }
 
 function desenharVeredito() {

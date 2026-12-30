@@ -20,7 +20,7 @@ before(async () => {
 after(() => { for (const s of [g.srv, h.srv, c.srv, servidor]) { s.close(); s.closeAllConnections(); } });
 beforeEach(() => {
   Object.assign(process.env, { HARNESS_FME_CHAVE: 'chave-de-teste', ANTHROPIC_API_KEY: 'chave-de-teste' });
-  Object.assign(h, { alvos: ['ta-caro'], morta: false, fora: false, impressoes: [] });
+  Object.assign(h, { alvos: ['ta-caro'], alvosMercados: [], morta: false, fora: false, impressoes: [] });
   Object.assign(c, { resposta: { achou: true, nome: 'Suco', indice: 0, centavos: 990, unidade: 'UN' }, parada: 'end_turn', status: 200, pedidos: [] });
 });
 
@@ -33,8 +33,14 @@ test('a flag liga só pra quem é alvo, e o Kill desliga na consulta seguinte', 
   h.morta = true; assert.equal(await recursos(dono), false);
   const r = await foto(dono); assert.equal(r.status, 403); assert.equal((await r.json()).desligada, true); assert.equal(c.pedidos.length, 0);
 });
+test('a flag dos mercados é independente da foto', async () => {
+  const mercados = async (cookie) => (await (await fetch(`${base}/api/recursos`, { headers: { cookie } })).json()).mercados;
+  assert.equal(await mercados(dono), false);
+  h.alvosMercados = ['maria']; assert.equal(await mercados(maria), true); assert.equal(await mercados(dono), false); assert.equal(await recursos(maria), false);
+  h.fora = true; assert.equal(await mercados(maria), false);
+});
 test('a Harness fica sabendo quem viu a flag', async () => {
-  await recursos(dono); assert.equal(h.impressoes[0].f, 'foto_do_produto'); assert.equal(h.impressoes[0].i[0].k, 'ta-caro'); assert.equal(h.impressoes[0].i[0].t, 'on');
+  await recursos(dono); const visto = h.impressoes.find((x) => x.f === 'foto_do_produto').i[0]; assert.equal(visto.k, 'ta-caro'); assert.equal(visto.t, 'on');
 });
 test('sem chave ou com a Harness fora do ar, fica desligada', async () => {
   h.fora = true; assert.equal(await recursos(dono), false); h.fora = false;

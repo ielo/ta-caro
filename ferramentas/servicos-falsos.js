@@ -2,17 +2,17 @@
 import http from 'node:http';
 
 export function harnessFalsa() {
-  const f = { alvos: [], morta: false, fora: false, impressoes: [] };
-  const flag = () => ({ name: 'foto_do_produto', trafficTypeName: 'user', status: 'ACTIVE', killed: f.morta, defaultTreatment: 'off', changeNumber: 1, algo: 2, seed: 1, trafficAllocation: 100, trafficAllocationSeed: 1, configurations: {}, sets: [],
+  const f = { alvos: [], alvosMercados: [], morta: false, fora: false, impressoes: [] };
+  const flag = (name, whitelist) => ({ name, trafficTypeName: 'user', status: 'ACTIVE', killed: f.morta, defaultTreatment: 'off', changeNumber: 1, algo: 2, seed: 1, trafficAllocation: 100, trafficAllocationSeed: 1, configurations: {}, sets: [],
     conditions: [
-      { conditionType: 'WHITELIST', label: 'alvo', partitions: [{ treatment: 'on', size: 100 }], matcherGroup: { combiner: 'AND', matchers: [{ matcherType: 'WHITELIST', negate: false, whitelistMatcherData: { whitelist: f.alvos } }] } },
+      { conditionType: 'WHITELIST', label: 'alvo', partitions: [{ treatment: 'on', size: 100 }], matcherGroup: { combiner: 'AND', matchers: [{ matcherType: 'WHITELIST', negate: false, whitelistMatcherData: { whitelist } }] } },
       { conditionType: 'ROLLOUT', label: 'resto', partitions: [{ treatment: 'on', size: 0 }, { treatment: 'off', size: 100 }], matcherGroup: { combiner: 'AND', matchers: [{ matcherType: 'ALL_KEYS', negate: false }] } }] });
   f.srv = http.createServer(async (req, res) => {
     let t = ''; for await (const p of req) t += p;
     if (f.fora) { res.statusCode = 500; return res.end(); }
     if (req.url.includes('/testImpressions/bulk')) f.impressoes.push(...JSON.parse(t));
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify(req.url.startsWith('/splitChanges') ? { ff: { s: -1, t: 1, d: [flag()] }, rbs: { s: -1, t: -1, d: [] } } : {}));
+    res.end(JSON.stringify(req.url.startsWith('/splitChanges') ? { ff: { s: -1, t: 1, d: [flag('foto_do_produto', f.alvos), flag('onde_mais_barato', f.alvosMercados)] }, rbs: { s: -1, t: -1, d: [] } } : {}));
   });
   return f;
 }

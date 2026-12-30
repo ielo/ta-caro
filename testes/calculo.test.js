@@ -37,3 +37,18 @@ test('compara o mês com o anterior', () => {
   const quebrados = [0.1, 0.2].map((pago) => ({ data: '2026-02-01', pago, desconto: 0, categoria: 'x' }));
   assert.equal(C.compararMeses([...quebrados, { data: '2026-01-01', pago: 0.3, desconto: 0, categoria: 'x' }], '2026-02-15').diferenca, 0);
 });
+
+test('último preço em cada mercado, do mais barato pro mais caro', () => {
+  const c = (data, mercado, unitario) => ({ data, mercado, unitario });
+  const ver = (...compras) => C.porMercado({ compras }).map((x) => [x.mercado, x.unitario]);
+  assert.deepEqual(ver(c('2026-01-01', 'A', 5), c('2026-02-01', 'B', 8), c('2026-03-01', 'A', 9)), [['B', 8], ['A', 9]], 'vale o último, não o menor');
+  assert.deepEqual(ver(c('2026-03-01', 'A', 9), c('2026-01-01', 'A', 5), c('2026-02-01', 'B', 8)), [['B', 8], ['A', 9]], 'planilha fora de ordem');
+  assert.deepEqual(ver(c('2026-01-01', 'A', 5), c('2026-02-01', 'B', 5)), [['B', 5], ['A', 5]], 'no empate, o mais recente');
+  assert.deepEqual(ver(c('2026-01-01', 'Pão', 5), c('2026-02-01', 'pao', 6)), [], 'mesmo mercado escrito diferente');
+  assert.deepEqual(ver(c('2026-01-01', 'A', 5), c('2026-02-01', '', 6)), [], 'sem nome não conta');
+});
+test('há quanto tempo', () => {
+  const ver = (d) => C.haQuanto(d, '2026-12-30');
+  assert.deepEqual(['2026-12-30', '2026-12-29', '2026-12-01', '2026-11-30', '2026-10-01', '2025-12-31', '2025-12-20', '2024-06-01'].map(ver),
+    ['hoje', 'ontem', 'há 29 dias', 'há 1 mês', 'há 2 meses', 'há 11 meses', 'há 1 ano', 'há 2 anos']);
+});

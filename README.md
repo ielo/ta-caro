@@ -30,6 +30,10 @@ O botão "Tirar foto do produto" lê a etiqueta com a API da Claude e abre a com
 - A chave de cada pessoa na flag é o usuário do app; o dono é `ta-caro`.
 - Pra API da Claude vão a foto reduzida, sem localização, e os nomes dos produtos já comprados. Preços, mercados e datas não vão. Pra Harness vão o usuário e o tratamento que ele recebeu.
 
+## Onde está mais barato
+
+Na tela do produto, mostra o último preço pago em cada mercado, do mais barato pro mais caro, e há quanto tempo foi. Só aparece com dois mercados ou mais. Fica atrás da feature flag `onde_mais_barato` (tratamentos `on` e `off`), que usa a mesma `HARNESS_FME_CHAVE` e segue as mesmas regras: na dúvida, desligada.
+
 ## Colocar no ar
 
 1. Na planilha (no computador): Extensões > Apps Script, cole `google/Codigo.gs`, salve, rode `configurar` e autorize. Copie a chave do registro.
@@ -68,7 +72,7 @@ Comece o **título do PR** com o número: `TC-1 Compara o mês com o anterior`. 
 | --- | --- |
 | Harness, segredos | `vercel_token` (limitado a este projeto), `vercel_org_id`, `vercel_project_id` |
 | Harness, conectores | `my_github` e `jira_demo` |
-| Harness, outros | template `ci_seguro`, política, gatilho de push na `main` e a flag `foto_do_produto` |
+| Harness, outros | template `ci_seguro`, política, gatilho de push na `main` e as flags `foto_do_produto` e `onde_mais_barato` |
 | Vercel | `SENHA_APP`, `PLANILHA_URL`, `PLANILHA_CHAVE`, `CODIGO_CONVITE`, `HARNESS_FME_CHAVE`, `ANTHROPIC_API_KEY`, como Secret: o `vercel pull` não devolve esses valores, então eles não passam pela Harness |
 
 ### Bom saber
