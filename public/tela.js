@@ -54,6 +54,8 @@ function desenharLista() {
   const achados = buscar(estado.produtos, texto, estado.categoria);
   const hoje = hojeLocal();
   $('limpar').hidden = !texto;
+  $('quantos').hidden = !achados.length;
+  $('quantos').textContent = plural(achados.length, 'produto', 'produtos');
   $('lista').innerHTML = achados.map((p) => `
     <li><button type="button" data-chave="${esc(p.chave)}">
       <span class="nome">${esc(p.produto)}</span>

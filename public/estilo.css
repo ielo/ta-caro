@@ -34,6 +34,7 @@ h2{margin:0;font-size:17px;font-weight:700}
 #lista button,summary,details li,#r-categorias li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;width:100%}
 #lista li,details{border-bottom:1px solid var(--linha)}
 #lista button{padding:13px 0}
+#quantos{margin:0;color:var(--apoio);font-size:14px}
 .nome{font-weight:600;overflow-wrap:anywhere}
 .preco{font-weight:750;font-stretch:90%;font-size:19px;white-space:nowrap;text-align:end}.preco small{font-size:14px;font-weight:600}
 .apoio{grid-column:1/-1;color:var(--apoio);font-size:14px}
