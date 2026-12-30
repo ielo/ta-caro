@@ -126,3 +126,12 @@ export function resumir(compras, mes) {
     .sort((a, b) => b.valor - a.valor);
   return { pago, desconto, categorias };
 }
+
+// Este mês contra o anterior. "hoje" é aaaa-mm-dd; a diferença sai em centavos exatos.
+export function compararMeses(compras, hoje) {
+  const [ano, mes] = hoje.split('-').map(Number);
+  const atual = hoje.slice(0, 7);
+  const anterior = mes === 1 ? `${ano - 1}-12` : `${ano}-${String(mes - 1).padStart(2, '0')}`;
+  const pagoAtual = resumir(compras, atual).pago, pagoAnterior = resumir(compras, anterior).pago;
+  return { atual, anterior, pagoAtual, pagoAnterior, diferenca: (centavos(pagoAtual) - centavos(pagoAnterior)) / 100 };
+}

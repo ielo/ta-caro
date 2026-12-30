@@ -46,3 +46,20 @@ test('a flag mostra e esconde a foto do produto', async ({ app, mundo }) => {
   await atualizar();
   await expect(foto).toBeHidden();
 });
+
+test('o resumo compara o mês com o anterior', async ({ app }) => {
+  const comparacao = app.getByRole('group', { name: 'Este mês e o anterior' });
+  const em = async (data) => {
+    await app.clock.setFixedTime(new Date(`${data}T12:00:00`));
+    const resposta = app.waitForResponse('**/api/dados');
+    await app.getByRole('button', { name: 'Atualizar' }).click();
+    await resposta;
+  };
+  await app.getByRole('button', { name: 'Resumo' }).click();
+  await em('2026-12-15');
+  await expect(comparacao).toContainText(/nov.*R\$\s20,00.*dez, até agora.*R\$\s52,00/s);
+  await expect(comparacao).toContainText(/R\$\s32,00 a mais que em nov/);
+  await em('2027-01-05');
+  await expect(comparacao).toContainText(/dez 26.*R\$\s52,00.*jan, até agora.*R\$\s0,00/s);
+  await expect(comparacao).toContainText(/R\$\s52,00 a menos que em dez 26/);
+});
