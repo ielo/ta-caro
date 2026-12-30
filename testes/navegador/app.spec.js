@@ -37,7 +37,7 @@ test('a flag mostra e esconde a foto do produto', async ({ app, mundo }) => {
     await app.getByRole('button', { name: 'Atualizar' }).click();
     return (await resposta).json();
   };
-  expect(await atualizar()).toEqual({ foto: false });
+  expect(await atualizar()).toEqual({ foto: false, mercados: false });
   await expect(foto).toBeHidden();
   mundo.harness.alvos = ['ta-caro'];
   await atualizar();
@@ -62,4 +62,28 @@ test('o resumo compara o mês com o anterior', async ({ app }) => {
   await em('2027-01-05');
   await expect(comparacao).toContainText(/dez 26.*R\$\s52,00.*jan, até agora.*R\$\s0,00/s);
   await expect(comparacao).toContainText(/R\$\s52,00 a menos que em dez 26/);
+});
+
+test('a flag mostra onde está mais barato', async ({ app, mundo }) => {
+  const onde = app.getByRole('region', { name: 'Onde está mais barato' });
+  const atualizar = async () => {
+    const resposta = app.waitForResponse('**/api/recursos');
+    await app.getByRole('button', { name: 'Atualizar' }).click();
+    await (await resposta).finished();
+  };
+  const abrir = (nome) => app.locator('#lista').getByRole('button', { name: nome }).click();
+  await app.clock.setFixedTime(new Date('2026-12-15T12:00:00'));
+  await atualizar();
+  await abrir(/Café 500g/);
+  await expect(app.locator('#p-historico li')).toHaveCount(2);
+  await expect(onde).toBeHidden();
+  await app.getByRole('button', { name: 'Voltar' }).click();
+  mundo.harness.alvosMercados = ['ta-caro'];
+  await atualizar();
+  await abrir(/Café 500g/);
+  await expect(onde.getByRole('listitem')).toHaveText([/Mercado A.*R\$\s20,00.*há 1 mês/s, /Mercado B.*R\$\s22,00.*há 5 dias/s]);
+  await app.getByRole('button', { name: 'Voltar' }).click();
+  await abrir(/Ração/);
+  await expect(app.locator('#p-historico li')).toHaveCount(1);
+  await expect(onde).toBeHidden();
 });

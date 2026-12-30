@@ -1,5 +1,5 @@
 // Entrada do PWA: senha, busca dos dados no servidor e cópia offline neste aparelho.
-import { ligarTela, mostrarDados, avisar, limparTela } from './tela.js';
+import { ligarTela, mostrarDados, avisar, limparTela, mostrarMercados } from './tela.js';
 import { ligarNova } from './nova.js';
 import { ligarFoto, mostrarFoto } from './foto.js';
 
@@ -16,16 +16,17 @@ function mostrarApp() { $('entrada').hidden = true; if ($('produto').hidden && $
 function pedirSenha() {
   atual = null;
   try { localStorage.removeItem(CHAVE); } catch {}
-  limparTela(); mostrarFoto(false);
+  limparTela(); mostrarFoto(false); mostrarMercados(false);
   $('app').hidden = $('produto').hidden = $('nova').hidden = true; $('entrada').hidden = false;
 }
 
 // Pergunta à parte, sem segurar a tela: flag que não responde é flag desligada.
 async function verRecursos() {
   const deQuem = atual;
-  let foto = false;
-  try { const r = await fetch('/api/recursos', { cache: 'no-store' }); foto = r.ok && (await r.json()).foto === true; } catch {}
-  if (atual && atual === deQuem) mostrarFoto(foto);
+  let ligados = {};
+  try { const r = await fetch('/api/recursos', { cache: 'no-store' }); if (r.ok) ligados = await r.json(); } catch {}
+  if (!atual || atual !== deQuem) return;
+  mostrarFoto(ligados.foto === true); mostrarMercados(ligados.mercados === true);
 }
 
 async function atualizar() {
