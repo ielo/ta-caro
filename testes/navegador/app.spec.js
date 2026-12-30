@@ -81,6 +81,25 @@ test('a lista diz há quanto tempo foi a última compra, e o produto mostra a da
   await expect(app.locator('#p-historico .quando')).toHaveText(['10/12', '10/11']);
 });
 
+test('a contagem de produtos acompanha a busca e a categoria', async ({ app }) => {
+  const contagem = app.locator('#quantos'), busca = app.getByRole('searchbox');
+  const categoria = (nome) => app.locator('#chips').getByRole('button', { name: nome }).click();
+  await expect(contagem).toHaveText('2 produtos');
+  await busca.fill('cafe');
+  await expect(contagem).toHaveText('1 produto');
+  await busca.fill('feijão');
+  await expect(contagem).toBeHidden();
+  await busca.fill('');
+  await categoria('Pet');
+  await expect(contagem).toHaveText('1 produto');
+  await categoria('Tudo');
+  await expect(contagem).toHaveText('2 produtos');
+  const linhas = Array.from({ length: 12 }, (_, i) => ['2026-12-10', 'Mercado A', 'Mercearia', `Produto ${i + 1}`, 1, 'UN', 10, 10, 0, 10, 10]);
+  await app.route('**/api/dados', (rota) => rota.fulfill({ json: { linhas } }));
+  await app.getByRole('button', { name: 'Atualizar' }).click();
+  await expect(contagem).toHaveText('12 produtos');
+});
+
 test('a flag mostra onde está mais barato', async ({ app, mundo }) => {
   const onde = app.getByRole('region', { name: 'Onde está mais barato' });
   const atualizar = async () => {
